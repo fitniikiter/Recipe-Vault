@@ -1,0 +1,1084 @@
+<!doctype html>
+<!--
+================================================================================
+  FIT NIIKITER'S RECIPE VAULT — FILE MAP
+  (Grep the anchors below instead of trusting line numbers — the file is
+   huge and line numbers drift with every edit.)
+================================================================================
+
+  FIVE files make up the app (index.html loads the other four). See
+  .claude/map.md for a fuller "where is X" guide.
+
+  1. index.html  — HTML skeleton only (nav, the 5 pages, modals). ~57KB.
+       Two tiny inline scripts remain at the end of <body>: the scroll-to-top
+       button and the service-worker registration. Everything else is external.
+
+  2. style.css   — ALL CSS. Grep the selector (e.g. ".serving-stepper",
+       ".modal-variant-btn.active"). Light-mode overrides use "html.light ...".
+
+  3. app.js      — ALL app logic + inline reference data. Grep for the name:
+       DATA:  const NUT, INGREDIENT_DB, CARB_RATIOS, DIETARY_FILTERS,
+              PANTRY_ITEMS, ING_NAME_MAP, CARB_COMPARE, PROTEIN_DEFS
+       LOGIC: buildAllCards() (card grid), filterRecipes() (search + filter),
+              recipeMacros() (the macro engine — the only place macros are
+              computed), solveAutoWeight() (per-recipe auto-weight),
+              openModal()/buildIngredientsTab()/buildRecipeTab() (recipe modal),
+              runCalc() (calculator), renderRandomizer(), anime() (WAAPI shim).
+
+  4. recipes.js  — ALL recipe content (this is where recipes live):
+       const R (cards: id, title, desc, tags, carb, time, displayNum) and
+       const RECIPE_DETAILS (ingredients, steps, hacks, notes).
+       ⚠ To add/edit a recipe → edit BOTH R and RECIPE_DETAILS here.
+
+  5. nutrition.js — nutrition lookup DB (NUTRITION_DB / _DISPLAY / _CARBS).
+
+  COUNT: recipes.js is a generated 16-recipe test set; the full catalog (198,
+  displayNum 1–198, next new one is 199) lives in recipes-archive.js.
+================================================================================
+-->
+
+<!-- "pantry-off" disables the My Pantry feature (tab hidden, saved pantry
+     state ignored). Remove the class to switch it back on — nothing was deleted. -->
+<html lang="en" class="pantry-off">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Tints the mobile browser UI (address bar) to match the theme.
+         Kept in sync with the light/dark toggle by syncThemeColor(). -->
+    <meta name="theme-color" id="themeColorMeta" content="#0e0e0e" />
+    <!-- PWA: installable "Add to Home Screen" experience -->
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-title" content="Recipe Vault" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>FIT NIIKITER'S RECIPE VAULT — High-Protein Macro Recipes</title>
+
+    <!-- SEO -->
+    <meta
+      name="description"
+      content="Build-your-own high-protein recipes with macros already calculated. Pick a protein, carb and sauce and see the full macros instantly — always free."
+    />
+    <link rel="canonical" href="https://fitniikiter.com/alt/" />
+    <!-- Frozen copy of the old Recipe Vault (archived 2026-12-16): keep it out of search results. -->
+    <meta name="robots" content="noindex" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <!-- Open Graph (Facebook, WhatsApp, Discord, LinkedIn, iMessage) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FIT NIIKITER'S RECIPE VAULT" />
+    <meta property="og:url" content="https://fitniikiter.com/alt/" />
+    <meta property="og:title" content="FIT NIIKITER'S RECIPE VAULT" />
+    <meta
+      property="og:description"
+      content="High-protein, macro-friendly recipes. Build your own meal and see the macros instantly — always free."
+    />
+    <meta property="og:image" content="https://fitniikiter.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FIT NIIKITER'S RECIPE VAULT — high-protein, macro-friendly recipes" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FIT NIIKITER'S RECIPE VAULT" />
+    <meta
+      name="twitter:description"
+      content="High-protein, macro-friendly recipes. Build your own meal and see the macros instantly — always free."
+    />
+    <meta name="twitter:image" content="https://fitniikiter.com/og-image.png" />
+
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍🍳</text></svg>"
+    />
+    <!-- Self-hosted fonts (Bebas Neue + DM Sans) — no runtime dependency on
+         Google Fonts. Files live in /fonts, generated into /fonts.css. -->
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="style.css?v=202611176" />
+  </head>
+  <body>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('recipes', this)">
+        <span class="tab-icon">📋</span><span class="tab-label">Recipes</span>
+      </button>
+      <button class="nav-tab nav-tab-pantry" onclick="switchTab('pantry', this)">
+        <span class="tab-icon">🧺</span><span class="tab-label">My Pantry</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('calc', this)">
+        <span class="tab-icon">🔥</span><span class="tab-label">Calorie Calculator</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('nutrition', this)">
+        <span class="tab-icon">🥦</span><span class="tab-label">Nutrition</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('randomizer', this)">
+        <span class="tab-icon">🎲</span><span class="tab-label">Randomizer</span>
+      </button>
+      <div class="theme-toggle">
+        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">
+          <span class="theme-icon" id="themeIcon">☀️</span> <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </div>
+    <div class="page active" id="page-recipes">
+      <header>
+        <div class="header-top" style="display: flex; align-items: flex-start; gap: 20px">
+          <div class="header-avatar-wrap">
+            <img
+              class="header-avatar"
+              src="avatar.jpg?v=20260904"
+              alt="Niikiter"
+            />
+          </div>
+          <div class="header-title">
+            <h1>FIT <span style="color: var(--accent)">NIIKITER'S</span><br />RECIPE VAULT</h1>
+            <p>Your high-protein recipe library. Real food, real macros.</p>
+          </div>
+          <div class="header-social">
+            <a
+              class="social-btn youtube"
+              href="https://www.youtube.com/@fitniikiter/shorts"
+              target="_blank"
+              rel="noopener"
+              ><span class="social-icon">🎥</span> YouTube </a
+            ><a class="social-btn tiktok" href="https://www.tiktok.com/@fit.niikiter" target="_blank" rel="noopener"
+              ><span class="social-icon">🎵</span> TikTok </a
+            ><a class="social-btn tiktok" href="https://instagram.com/fitniikiter" target="_blank" rel="noopener"
+              ><span class="social-icon">📸</span> Instagram </a
+            ><button class="social-btn how-it-works-btn" onclick="openHowItWorksModal()">
+              <span class="social-icon">💡</span> How it works
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="recipes-layout">
+      <div class="filter-bar" id="mainFilterBar">
+        <div class="filter-row">
+          <div class="search-wrap" style="max-width: 360px; flex: 1">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" placeholder="Search recipes..." oninput="filterRecipes()" />
+          </div>
+          <button class="filter-toggle-btn" id="btnFilterToggle" onclick="toggleFilterPanel()">
+            <span>⚙️ Filter</span>
+            <span class="filter-count-badge" id="filterCountBadge" style="display:none">0</span>
+            <span class="pill-arrow" id="filterPillArrow">▼</span>
+          </button>
+          <button
+            class="filter-pill"
+            id="btnResetAll"
+            onclick="resetAllFilters()"
+          >
+            ↺ Reset
+          </button>
+        </div>
+        <div id="filterPanel" style="display:none">
+          <div class="filter-panel-grid">
+            <div class="filter-section">
+              <div class="filter-section-label" onclick="toggleFilterSection(this)"><span>🥩 Protein</span><span class="filter-section-arrow">▼</span></div>
+              <div class="filter-section-body"><div class="filter-dropdown-inner">
+                <input type="checkbox" id="chkPChicken" style="display:none" checked>
+                <input type="checkbox" id="chkPBeef"    style="display:none" checked>
+                <input type="checkbox" id="chkPEggs"    style="display:none" checked>
+                <input type="checkbox" id="chkPFish"    style="display:none" checked>
+                <input type="checkbox" id="chkPTofu"    style="display:none" checked>
+                <button class="filter-btn active" id="btnPChicken" onclick="toggleProteinBtn('chicken', this)">🍗 Chicken</button>
+                <button class="filter-btn active" id="btnPBeef"    onclick="toggleProteinBtn('beef', this)">🥩 Beef</button>
+                <button class="filter-btn active" id="btnPEggs"    onclick="toggleProteinBtn('eggs', this)">🥚 Eggs</button>
+                <button class="filter-btn active" id="btnPFish"    onclick="toggleProteinBtn('fish', this)">🐟 Fish</button>
+                <button class="filter-btn active" id="btnPTofu"    onclick="toggleProteinBtn('tofu', this)">🫘 Tofu</button>
+              </div>
+              <div class="prot-weight-wrap">
+                <span class="prot-weight-label">Protein weight</span>
+                <div class="prot-weight-row">
+                  <input type="number" id="filterProteinWeight" class="prot-weight-input" value="150" min="0" max="3000" oninput="_filterProteinInput(this.value)" />
+                  <span class="prot-weight-unit">g</span>
+                </div>
+              </div>
+              </div>
+            </div>
+            <div class="filter-section">
+              <div class="filter-section-label" onclick="toggleFilterSection(this)"><span>🍚 Carbs</span><span class="filter-section-arrow">▼</span></div>
+              <div class="filter-section-body"><div class="filter-dropdown-inner">
+                <input type="checkbox" id="chkPotato" style="display:none" checked>
+                <input type="checkbox" id="chkRice"   style="display:none" checked>
+                <input type="checkbox" id="chkNoodle" style="display:none" checked>
+                <input type="checkbox" id="chkBread"  style="display:none" checked>
+                <button class="filter-btn active" id="btnPotato" onclick="toggleCarbBtn('potato', this)">🥔 Potato</button>
+                <button class="filter-btn active" id="btnRice"   onclick="toggleCarbBtn('rice', this)">🍚 Rice</button>
+                <button class="filter-btn active" id="btnNoodle" onclick="toggleCarbBtn('noodle', this)">🍜 Noodles</button>
+                <button class="filter-btn active" id="btnBread"  onclick="toggleCarbBtn('bread', this)">🫓 Bread/Wrap</button>
+              </div>
+              <div class="prot-weight-wrap">
+                <span class="prot-weight-label">Carb weight</span>
+                <div class="prot-weight-row">
+                  <input type="number" id="filterCarbWeight" class="prot-weight-input" value="50" min="0" max="3000" oninput="_filterCarbInput(this.value)" />
+                  <span class="prot-weight-unit">g</span>
+                </div>
+              </div>
+              </div>
+            </div>
+            <div class="filter-section">
+              <div class="filter-section-label" onclick="toggleFilterSection(this)"><span>📊 Macros</span><span class="filter-section-arrow">▼</span></div>
+              <div class="filter-section-body"><div class="filter-dropdown-inner" style="flex-direction:column;gap:12px;width:100%;box-sizing:border-box">
+                <div class="mf-slider-wrap">
+                  <div class="mf-slider-header">
+                    <label>🔥 Max kcal</label>
+                    <span class="mf-slider-val" id="mfKcalMaxD">—</span>
+                  </div>
+                  <input type="range" class="mf-slider off" id="mfKcalMax" min="200" max="1500" step="50" value="1500" data-nofilter="1500" oninput="_mfSliderInput(this,'mfKcalMaxD','{v} kcal')">
+                </div>
+                <div class="mf-slider-wrap">
+                  <div class="mf-slider-header">
+                    <div>💪 Min Protein
+                      <input type="checkbox" id="chkAutoProtein" style="display:none">
+                      <button class="filter-btn auto-toggle-btn" id="btnAutoProtein" onclick="toggleAutoProteinBtn(this)" title="Auto-adjusts protein weight to hit your target">Auto weight</button>
+                    </div>
+                    <span class="mf-slider-val" id="mfProtMinD">—</span>
+                  </div>
+                  <input type="range" class="mf-slider off" id="mfProtMin" min="0" max="200" step="5" value="0" data-nofilter="0" oninput="_mfSliderInput(this,'mfProtMinD','{v}g')">
+                </div>
+                <div class="mf-slider-wrap">
+                  <div class="mf-slider-header">
+                    <div>🍚 Max Carbs
+                      <input type="checkbox" id="chkAutoCarb" style="display:none">
+                      <button class="filter-btn auto-toggle-btn" id="btnAutoCarb" onclick="toggleAutoCarbBtn(this)" title="Auto-adjusts carb weight to stay within your target">Auto weight</button>
+                    </div>
+                    <span class="mf-slider-val" id="mfCarbMaxD">—</span>
+                  </div>
+                  <input type="range" class="mf-slider off" id="mfCarbMax" min="20" max="300" step="5" value="300" data-nofilter="300" oninput="_mfSliderInput(this,'mfCarbMaxD','{v}g')">
+                </div>
+                <div class="mf-slider-wrap">
+                  <div class="mf-slider-header">
+                    <label>🧈 Max Fat</label>
+                    <span class="mf-slider-val" id="mfFatMaxD">—</span>
+                  </div>
+                  <input type="range" class="mf-slider off" id="mfFatMax" min="5" max="80" step="1" value="80" data-nofilter="80" oninput="_mfSliderInput(this,'mfFatMaxD','{v}g')">
+                </div>
+                <div class="mf-slider-wrap">
+                  <div class="mf-slider-header">
+                    <label>⭐ Min Score</label>
+                    <span class="mf-slider-val" id="mfScoreMinD">—</span>
+                  </div>
+                  <input type="range" class="mf-slider off" id="mfScoreMin" min="1" max="10" step="1" value="1" data-nofilter="1" oninput="_mfSliderInput(this,'mfScoreMinD','{v}/10')">
+                </div>
+                <label class="mf-round-row" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;margin-top:2px;">
+                  <input type="checkbox" id="chkRound5" onchange="toggleRound5()" style="accent-color:var(--accent);width:16px;height:16px;cursor:pointer;">
+                  Round auto weights to 5g
+                </label>
+                <button class="mf-reset-btn" onclick="resetMacroFilter()" style="align-self:flex-end">✕ Reset</button>
+              </div></div>
+            </div>
+            <div class="filter-section">
+              <div class="filter-section-label" onclick="toggleFilterSection(this)"><span>🍽️ Servings &amp; Time</span><span class="filter-section-arrow">▼</span></div>
+              <div class="filter-section-body"><div style="display:flex;flex-direction:column;gap:4px;width:100%;box-sizing:border-box;padding:4px 0">
+                <div style="display:flex;flex-direction:row;align-items:center;gap:8px">
+                  <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;font-family:'Bebas Neue',sans-serif">🍽️ Servings</span>
+                  <div class="serving-stepper">
+                    <button class="step-btn" onclick="changeGlobalServings(-1)">−</button>
+                    <span class="serving-val" id="globalServingVal">1</span>
+                    <button class="step-btn" onclick="changeGlobalServings(1)">+</button>
+                  </div>
+                </div>
+                <div class="mf-slider-wrap">
+                  <div class="mf-slider-header">
+                    <label>⏱ Max Time</label>
+                    <span class="mf-slider-val" id="mfTimeMaxD">—</span>
+                  </div>
+                  <input type="range" class="mf-slider off" id="mfTimeMax" min="10" max="60" step="5" value="60" data-nofilter="60" oninput="_mfSliderInput(this,'mfTimeMaxD','{v} min')">
+                </div>
+                <div>
+                  <input type="checkbox" id="chkVideoOnly" style="display:none">
+                  <button class="filter-btn" id="btnVideoOnly" onclick="toggleVideoBtn(this)" style="width:100%;justify-content:center">▶️ With Video</button>
+                </div>
+              </div></div>
+            </div>
+            <div class="filter-section">
+              <div class="filter-section-label" onclick="toggleFilterSection(this)"><span>🌍 Cuisine &amp; Flavor</span><span class="filter-section-arrow">▼</span></div>
+              <div class="filter-section-body"><div class="filter-dropdown-inner">
+                <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+                <button class="filter-btn" onclick="setFilter('korean', this)">Korean</button>
+                <button class="filter-btn" onclick="setFilter('japanese', this)">Japanese</button>
+                <button class="filter-btn" onclick="setFilter('chinese', this)">Chinese</button>
+                <button class="filter-btn" onclick="setFilter('thai', this)">Thai</button>
+                <button class="filter-btn" onclick="setFilter('asian', this)">Asian</button>
+                <button class="filter-btn" onclick="setFilter('american', this)">American</button>
+                <button class="filter-btn" onclick="setFilter('mexican', this)">Mexican</button>
+                <button class="filter-btn" onclick="setFilter('middle-eastern', this)">Middle Eastern</button>
+                <button class="filter-btn" onclick="setFilter('mediterranean', this)">Mediterranean</button>
+                <button class="filter-btn" onclick="setFilter('indian', this)">Indian</button>
+                <button class="filter-btn" onclick="setFilter('comfort', this)">Comfort</button>
+                <button class="filter-btn" onclick="setFilter('fusion', this)">Fusion</button>
+                <span style="width: 1px; height: 20px; background: var(--border); display: inline-block; margin: 0 4px"></span>
+                <button class="filter-btn sweet" onclick="setFlavorFilter('sweet', this)">🍯 Sweet</button>
+                <button class="filter-btn savory" onclick="setFlavorFilter('savory', this)">🧂 Savory</button>
+                <button class="filter-btn spicy" onclick="setSpicyFilter(this)">🌶️ Spicy</button>
+                <button class="filter-btn dip" onclick="setDipFilter(this)">🥣 Dip</button>
+              </div></div>
+            </div>
+            <div class="filter-section">
+              <div class="filter-section-label" onclick="toggleFilterSection(this)"><span>🥗 Diet &amp; Allergies <span class="dietary-active-bar" id="dietaryActiveBar"></span></span><span class="filter-section-arrow">▼</span></div>
+              <div class="filter-section-body"><div class="filter-dropdown-inner">
+                <div class="dietary-grid" id="dietaryGrid"></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="recipes-main">
+      <div class="stats-bar">
+        <div class="list-tools">
+          <div class="list-count">Showing <span id="visibleCount">–</span> of <span id="totalCount">–</span> recipes</div>
+          <button type="button" class="list-tool-btn" id="btnFavOnly" aria-pressed="false" onclick="toggleFavOnly()">♥ Favorites <b id="favCount"></b></button>
+          <label class="list-sort">
+            <span>Sort</span>
+            <select id="recipeSort" onchange="setRecipeSort(this.value)">
+              <option value="default">Recipe number</option>
+              <option value="kcal">Lowest calories</option>
+              <option value="protein">Most protein</option>
+              <option value="ratio">Most protein per calorie</option>
+              <option value="time">Fastest</option>
+              <option value="score">Best satiety score</option>
+            </select>
+          </label>
+        </div>
+        <div class="active-filter-note" id="activeFilterNote" style="display: none"></div>
+      </div>
+      <div id="noResults" class="no-results" style="display: none">
+        <strong>No recipes found</strong>Adjust your filters or carb weights above.
+      </div>
+      <div class="grid" id="recipeGrid"></div>
+      </div><!-- /recipes-main -->
+      </div><!-- /recipes-layout -->
+    </div>
+    <div class="page" id="page-calc">
+      <div class="calc2-page">
+        <div class="calc2-header">
+          <h2>Calorie Calculator</h2>
+          <p>
+            Enter your stats and goal — get your daily calorie target and macros, then let the Randomizer plan a
+            day of recipes that fits them.
+          </p>
+        </div>
+        <div class="goal-selector">
+          <div class="goal-btn fat-loss active" id="goalFatLoss" onclick="setGoal('fat_loss')">
+            <span class="goal-icon">🔥</span> <span class="goal-label">Fat Loss</span>
+            <span class="goal-sub">Calorie deficit · preserve muscle</span>
+          </div>
+          <div class="goal-btn muscle" id="goalMuscle" onclick="setGoal('muscle')">
+            <span class="goal-icon">💪</span> <span class="goal-label">Muscle Gain</span>
+            <span class="goal-sub">Calorie surplus · maximize growth</span>
+          </div>
+        </div>
+        <div class="calc2-section">
+          <div class="calc2-section-title">Your Stats</div>
+          <div style="margin-bottom: 12px">
+            <div class="calc2-field" style="margin-bottom: 6px"><label>Gender</label></div>
+            <div class="gender-toggle">
+              <div class="gender-btn active" id="genderM" onclick="setGender('m')">♂ Male</div>
+              <div class="gender-btn" id="genderF" onclick="setGender('f')">♀ Female</div>
+            </div>
+          </div>
+          <div class="calc2-grid">
+            <div class="calc2-field">
+              <label>Age</label> <input type="number" id="c2Age" placeholder="25" min="14" max="90" />
+            </div>
+            <div class="calc2-field">
+              <label>Weight (kg)</label> <input type="number" id="c2Weight" placeholder="80" min="30" max="300" />
+            </div>
+            <div class="calc2-field">
+              <label>Height (cm)</label> <input type="number" id="c2Height" placeholder="175" min="100" max="250" />
+            </div>
+            <div class="calc2-field">
+              <label>Body Fat % <span style="color: var(--faint); font-size: 10px">(optional)</span></label>
+              <input type="number" id="c2BF" placeholder="e.g. 18" min="3" max="60" />
+            </div>
+          </div>
+        </div>
+        <div class="calc2-section">
+          <div class="calc2-section-title">Activity Level</div>
+          <div class="activity-options">
+            <div class="activity-opt" data-factor="1.2" onclick="setActivity(this)">
+              <div class="ao-dot"></div>
+              <span class="ao-label">Sedentary</span> <span class="ao-sub">Desk job, no exercise</span>
+            </div>
+            <div class="activity-opt active" data-factor="1.375" onclick="setActivity(this)">
+              <div class="ao-dot"></div>
+              <span class="ao-label">Lightly Active</span> <span class="ao-sub">1–3 workouts/week</span>
+            </div>
+            <div class="activity-opt" data-factor="1.55" onclick="setActivity(this)">
+              <div class="ao-dot"></div>
+              <span class="ao-label">Moderately Active</span> <span class="ao-sub">3–5 workouts/week</span>
+            </div>
+            <div class="activity-opt" data-factor="1.725" onclick="setActivity(this)">
+              <div class="ao-dot"></div>
+              <span class="ao-label">Very Active</span> <span class="ao-sub">6–7 workouts/week</span>
+            </div>
+            <div class="activity-opt" data-factor="1.9" onclick="setActivity(this)">
+              <div class="ao-dot"></div>
+              <span class="ao-label">Athlete</span> <span class="ao-sub">2× daily or physical job</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc2-error" id="calc2Error" role="alert" style="display: none"></div>
+        <button class="calc2-btn" onclick="runCalc()">Calculate My Plan →</button>
+        <div class="calc2-results" id="calc2Results">
+          <div class="results-goal-label" id="resultsGoalLabel"></div>
+          <div class="result-hero">
+            <div class="result-box rb-tdee">
+              <span class="result-val" id="rTDEE">—</span> <span class="result-unit">kcal/day</span>
+              <span class="result-lbl">Maintenance</span>
+            </div>
+            <div class="result-box rb-kcal">
+              <span class="result-val" id="rTarget">—</span> <span class="result-unit">kcal/day</span>
+              <span class="result-lbl">Your Target</span>
+            </div>
+            <div class="result-box rb-prot">
+              <span class="result-val" id="rProtein">—</span> <span class="result-unit">g/day</span>
+              <span class="result-lbl">Protein</span>
+            </div>
+          </div>
+          <div class="result-macros">
+            <div class="result-box rb-prot">
+              <span class="result-val" id="rProtG">—</span>
+              <span class="result-unit">g · <span id="rProtKcal">—</span> kcal</span>
+              <span class="result-lbl">Protein</span>
+            </div>
+            <div class="result-box rb-carb">
+              <span class="result-val" id="rCarbG">—</span>
+              <span class="result-unit">g · <span id="rCarbKcal">—</span> kcal</span>
+              <span class="result-lbl">Carbs</span>
+            </div>
+            <div class="result-box rb-fat">
+              <span class="result-val" id="rFatG">—</span>
+              <span class="result-unit">g · <span id="rFatKcal">—</span> kcal</span> <span class="result-lbl">Fat</span>
+            </div>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title">Your Plan Breakdown</div>
+            <div class="result-row">
+              <span class="rr-label">BMR (base metabolic rate)</span><span class="rr-val" id="rBMR">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rr-label">TDEE (maintenance)</span><span class="rr-val" id="rTDEE2">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rr-label">Calorie adjustment</span><span class="rr-val" id="rAdjust">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rr-label">Target calories</span><span class="rr-val orange" id="rTarget2">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rr-label">Estimated weekly change</span><span class="rr-val" id="rWeekly">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rr-label">Protein target</span><span class="rr-val green" id="rProtDetail">—</span>
+            </div>
+          </div>
+          <div class="calc2-note" id="calc2Tip"></div>
+          <button class="calc2-btn calc2-btn-secondary" onclick="calcToRandomizer()">🎲 Plan a day of meals for this target →</button>
+          <div class="formula-accordion" id="formulaAccordion">
+            <div
+              class="formula-accordion-header"
+              onclick="document.getElementById('formulaAccordion').classList.toggle('open')"
+            >
+              <span class="formula-accordion-title">🧮 How is this calculated?</span>
+              <span class="formula-accordion-arrow">▼</span>
+            </div>
+            <div class="formula-accordion-body">
+              <div class="formula-block">
+                <div class="formula-block-title">Step 1 — BMR (Base Metabolic Rate)</div>
+                <div class="formula-line">
+                  Your BMR is how many calories your body burns at complete rest — just to keep you alive.
+                </div>
+                <div class="formula-line" style="margin-top: 6px">
+                  <em>If body fat % is provided → Katch-McArdle (more accurate):</em>
+                </div>
+                <div class="formula-line"><code>LBM = weight × (1 − BF% ÷ 100)</code></div>
+                <div class="formula-line"><code>BMR = 370 + 21.6 × LBM</code></div>
+                <div class="formula-line" style="margin-top: 6px"><em>Otherwise → Mifflin-St Jeor:</em></div>
+                <div class="formula-line"><code>Male: BMR = 10×weight + 6.25×height − 5×age + 5</code></div>
+                <div class="formula-line"><code>Female: BMR = 10×weight + 6.25×height − 5×age − 161</code></div>
+              </div>
+              <div class="formula-block">
+                <div class="formula-block-title">Step 2 — TDEE (Total Daily Energy Expenditure)</div>
+                <div class="formula-line">Multiply BMR by your activity factor to get your maintenance calories.</div>
+                <div class="formula-line" style="margin-top: 6px"><code>TDEE = BMR × activity factor</code></div>
+                <div class="formula-line" style="margin-top: 6px">
+                  Activity factors:
+                  <em>Sedentary 1.2 · Light 1.375 · Moderate 1.55 · Very Active 1.725 · Athlete 1.9</em>
+                </div>
+              </div>
+              <div class="formula-block">
+                <div class="formula-block-title">Step 3 — Calorie Target</div>
+                <div class="formula-line">
+                  <em>Fat Loss:</em> <code>Target = TDEE − 20% (max 700 kcal deficit)</code>
+                </div>
+                <div class="formula-line">
+                  A 20% deficit is aggressive enough to lose fat but safe enough to preserve muscle.
+                </div>
+                <div class="formula-line" style="margin-top: 6px">
+                  <em>Muscle Gain:</em> <code>Target = TDEE + 12%</code>
+                </div>
+                <div class="formula-line">
+                  A 12% lean surplus minimizes fat gain while giving your muscles enough fuel to grow.
+                </div>
+              </div>
+              <div class="formula-block">
+                <div class="formula-block-title">Step 4 — Macros</div>
+                <div class="formula-line">
+                  <em>Protein:</em>
+                  <code>Fat Loss: 2.0g × bodyweight (kg)  |  Muscle Gain: 1.8g × bodyweight (kg)</code>
+                </div>
+                <div class="formula-line">
+                  Higher protein during a deficit protects muscle. During a bulk, slightly less is needed.
+                </div>
+                <div class="formula-line" style="margin-top: 6px">
+                  <em>Fat:</em> <code>25% of target calories ÷ 9 = grams</code>
+                </div>
+                <div class="formula-line">
+                  <em>Carbs:</em> <code>(Target kcal − protein kcal − fat kcal) ÷ 4 = grams</code>
+                </div>
+                <div class="formula-line" style="margin-top: 6px">
+                  Protein = 4 kcal/g  ·  Carbs = 4 kcal/g  ·  Fat = 9 kcal/g
+                </div>
+              </div>
+              <div class="formula-block">
+                <div class="formula-block-title">Step 5 — Weekly Change</div>
+                <div class="formula-line"><code>Weekly Δ = (daily adjustment × 7) ÷ 7700</code></div>
+                <div class="formula-line">
+                  ~7700 kcal = 1 kg of body fat. This gives you an estimated weekly weight change.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-nutrition">
+      <div class="nut-switch" role="tablist">
+        <button class="nut-switch-btn active" data-view="compare" onclick="switchNutView('compare')">📊 Compare carbs &amp; proteins</button>
+        <button class="nut-switch-btn" data-view="db" onclick="switchNutView('db')">🥦 All ingredients</button>
+      </div>
+      <div class="nut-view active" id="nutview-compare">
+      <div class="compare-page">
+        <div class="compare-header">
+          <h2>Macro Compare</h2>
+          <p>All values per 100g raw. At a glance.</p>
+        </div>
+        <div class="compare-sort-bar">
+          <span class="compare-sort-label">Sort by</span>
+          <button class="csort-btn active" data-sort="default" onclick="setCompareSort('default')">Default</button>
+          <button class="csort-btn" data-sort="kcal" onclick="setCompareSort('kcal')">
+            Calories <span class="csort-arrow">↕</span>
+          </button>
+          <button class="csort-btn" data-sort="p" onclick="setCompareSort('p')">
+            Protein <span class="csort-arrow">↕</span>
+          </button>
+          <button class="csort-btn" data-sort="c" onclick="setCompareSort('c')">
+            Carbs <span class="csort-arrow">↕</span>
+          </button>
+          <button class="csort-btn" data-sort="f" onclick="setCompareSort('f')">
+            Fat <span class="csort-arrow">↕</span>
+          </button>
+          <button class="csort-btn" data-sort="satiety" onclick="setCompareSort('satiety')">
+            Satiety <span class="csort-arrow">↕</span>
+          </button>
+        </div>
+        <div class="compare-group" id="groupCarbs">
+          <div class="compare-group-header" onclick="this.closest('.compare-group').classList.toggle('open')">
+            <span style="font-size: 22px">🥔</span> <span class="compare-group-title">Carb Sources</span>
+            <span class="compare-group-meta">9 sources · per 100g raw</span>
+            <span class="compare-group-chevron">▼</span>
+          </div>
+          <div class="compare-group-body"><div class="compare-cards" id="carbCards"></div></div>
+        </div>
+        <div class="compare-group" id="groupProteins">
+          <div class="compare-group-header" onclick="this.closest('.compare-group').classList.toggle('open')">
+            <span style="font-size: 22px">🍗</span> <span class="compare-group-title">Protein Sources</span>
+            <span class="compare-group-meta">10 sources · per 100g raw</span>
+            <span class="compare-group-chevron">▼</span>
+          </div>
+          <div class="compare-group-body"><div class="compare-cards" id="proteinCards"></div></div>
+        </div>
+        <div class="compare-note">
+          💡 <strong>Saturation Index</strong> (1–5 ●): rated on protein content, fiber, water content and volume per
+          calorie. More dots = keeps you fuller longer. GI = Glycemic Index (raw/dry).<br /><br />🟢
+          <strong>% of kcal from protein</strong>: shows how protein-efficient a source is. Calculated as (protein × 4 ÷
+          total calories) × 100. A higher % means more of the calories you eat actually go toward muscle — not fat
+          storage. Chicken Breast at ~84% is nearly pure protein fuel. Eggs at ~34% are lower because of their fat
+          content, despite being a great food overall.
+        </div>
+        <div class="compare-note" style="margin-top: 10px">
+          📊 <strong>Glycemic Index (GI) explained:</strong><br /><br /><strong style="color: #47e8a3"
+            >Low GI (under 55)</strong
+          >
+          — Blood sugar rises slowly and steadily. Insulin stays low, energy lasts longer, and hunger is kept at bay.
+          Ideal for fat loss and stable energy throughout the day.
+          <em>Sweet Potato (54) just misses this range — Pasta (50) and Quinoa (53) fall here.</em><br /><br /><strong
+            style="color: #ff8c00"
+            >Med GI (55–69)</strong
+          >
+          — Blood sugar rises moderately. The body gets a steady supply of energy without a sharp spike. Good choice
+          around workouts or when you need sustained energy.
+          <em>Potato (65), Noodle (55), Oats (55) and Tortilla (52) fall in or near this range.</em><br /><br /><strong
+            style="color: #e84747"
+            >High GI (70+)</strong
+          >
+          — Blood sugar spikes quickly, triggering a large insulin response. Energy arrives fast but drops just as fast
+          — leading to hunger, cravings and fatigue within 1–2 hours.
+          <em>White Rice (73) and White Bread (70) fall here.</em><br /><br /><strong style="color: #aaa"
+            >In practice:</strong
+          >
+          GI matters less when carbs are eaten with protein and fat — both slow digestion and blunt the blood sugar
+          response. In these recipes, the combination of protein + sauce naturally lowers the effective GI of every
+          meal.
+        </div>
+      </div>
+      </div>
+      <div class="nut-view" id="nutview-db">
+      <div class="nutdb-page">
+        <div class="nutdb-header">
+          <h2>Nutrition Database</h2>
+          <p>All ingredients per 100g (raw/uncooked) — USDA FoodData Central</p>
+        </div>
+        <div class="nutdb-controls">
+          <input id="nutdbSearch" type="text" placeholder="Search ingredients..." oninput="nutdbFilter()" />
+          <span class="nutdb-count" id="nutdbCount"></span>
+        </div>
+        <div class="nutdb-cat-row">
+          <button class="filter-btn active" onclick="nutdbToggleCategory('proteins', this)">🥩 Proteins</button>
+          <button class="filter-btn active" onclick="nutdbToggleCategory('dairy', this)">🥛 Dairy & Eggs</button>
+          <button class="filter-btn active" onclick="nutdbToggleCategory('carbs', this)">🍚 Carbs</button>
+          <button class="filter-btn active" onclick="nutdbToggleCategory('fresh', this)">🥬 Fresh Produce</button>
+          <button class="filter-btn active" onclick="nutdbToggleCategory('sauces', this)">🫙 Sauces & Condiments</button>
+          <button class="filter-btn active" onclick="nutdbToggleCategory('spices', this)">🌿 Spices & Herbs</button>
+          <button class="filter-btn active" onclick="nutdbToggleCategory('staples', this)">🥫 Pantry Staples</button>
+        </div>
+        <div class="nutdb-wrap">
+          <table class="nutdb-table" id="nutdbTable">
+            <thead>
+              <tr>
+                <th onclick="nutdbSort('name')" data-col="name">Ingredient <span class="sort-arrow" data-col="name">↕</span></th>
+                <th onclick="nutdbSort('kcal')" data-col="kcal">Calories <span class="sort-arrow" data-col="kcal">↕</span></th>
+                <th onclick="nutdbSort('p')" data-col="p">Protein (g) <span class="sort-arrow" data-col="p">↕</span></th>
+                <th onclick="nutdbSort('c')" data-col="c">Carbs (g) <span class="sort-arrow" data-col="c">↕</span></th>
+                <th onclick="nutdbSort('f')" data-col="f">Fat (g) <span class="sort-arrow" data-col="f">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="nutdbBody"></tbody>
+          </table>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="page" id="page-randomizer">
+      <div class="rand-page">
+        <div class="rand-header">
+          <h2>🎲 Meal Randomizer</h2>
+          <p>Roll a day of meals — lock the ones you like, reroll the rest. Respects your Diet &amp; Allergies filters automatically.</p>
+        </div>
+
+        <div class="results-box">
+          <h3>Your Day — <span id="randDayShare">100</span>% of target planned</h3>
+          <div class="results-grid" id="randMacroGrid"></div>
+          <div class="rand-over-note" id="randOverNote" role="status" style="display: none"></div>
+          <div class="rand-day-time" id="randDayTime"></div>
+          <div class="rand-meals-row">
+            <span class="rand-target-label" style="margin-top: 0">Meals per day</span>
+            <div class="rand-meals-btns">
+              <button class="filter-btn" data-meal-count="1" onclick="randSetMealCount(1)" title="Dinner only">1</button>
+              <button class="filter-btn" data-meal-count="2" onclick="randSetMealCount(2)" title="Lunch and dinner">2</button>
+              <button class="filter-btn" data-meal-count="3" onclick="randSetMealCount(3)" title="Breakfast, lunch and dinner">3</button>
+              <button class="filter-btn" data-meal-count="4" onclick="randSetMealCount(4)" title="Breakfast, lunch, dinner and an extra meal">4</button>
+            </div>
+          </div>
+          <div class="rand-target-label">Daily target</div>
+          <div class="rand-target-grid">
+            <label><span>Kcal</span><input type="number" id="randTargetKcal" class="rand-target-input" value="2000" min="0" inputmode="numeric" oninput="randUpdateTarget()"></label>
+            <label><span>Protein (g)</span><input type="number" id="randTargetP" class="rand-target-input" value="160" min="0" inputmode="numeric" oninput="randUpdateTarget()"></label>
+            <label><span>Carbs (g)</span><input type="number" id="randTargetC" class="rand-target-input" value="190" min="0" inputmode="numeric" oninput="randUpdateTarget()"></label>
+            <label><span>Fat (g)</span><input type="number" id="randTargetF" class="rand-target-input" value="60" min="0" inputmode="numeric" oninput="randUpdateTarget()"></label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <span style="font-size:11px; color:var(--muted);">Goal:</span>
+            <button class="filter-btn" id="randGoalBtnCut" onclick="randSetGoal('cut')">📉 Cut — at or under target</button>
+            <button class="filter-btn" id="randGoalBtnMaintain" onclick="randSetGoal('maintain')">⚖️ Maintain — close to target</button>
+            <button class="filter-btn" id="randGoalBtnBulk" onclick="randSetGoal('bulk')">📈 Bulk — at or over target</button>
+          </div>
+        </div>
+
+        <div class="rand-filter-row">
+          <span class="rand-filter-label">Cuisine</span>
+          <div id="randCuisineChips"></div>
+        </div>
+        <div class="rand-filter-row">
+          <span class="rand-filter-label">Diet</span>
+          <div id="randDietChips"></div>
+          <span class="rand-pantry-note" id="randPantryNote"></span>
+        </div>
+
+        <div class="rand-grid" id="randGrid"></div>
+
+        <div class="rand-actions">
+          <button class="filter-pill" onclick="randRerollAll()">🎲 Reroll unlocked</button>
+          <button class="filter-pill" onclick="randResetLocks()">🔓 Unlock all</button>
+          <button class="filter-pill rand-action-primary" onclick="openShoppingList()">🛒 Shopping list</button>
+          <button class="filter-pill" onclick="randShareDay()">🔗 Share this day</button>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-pantry">
+      <div class="pantry-page">
+        <div class="pantry-header">
+          <h2>My Pantry</h2>
+          <p>
+            Uncheck ingredients you don't have — recipes that require them will be hidden automatically.<br />Your
+            selections are saved in the browser.
+          </p>
+        </div>
+        <div class="pantry-info" style="margin-bottom: 18px">
+          <strong>📌 How it works:</strong> Each recipe is tagged with key ingredients. If you uncheck an ingredient,
+          all recipes that use it as a <em>key component</em> are hidden from the recipe list. Basic staples like salt,
+          oil and water are always assumed available.
+        </div>
+        <div class="pantry-search-wrap">
+          <span class="pantry-search-icon">🔍</span>
+          <input id="pantrySearch" placeholder="Search ingredients..." oninput="pantrySearchFilter()" />
+        </div>
+        <div class="pantry-actions">
+          <button class="pantry-btn primary" onclick="pantrySelectAll()">✓ All available</button>
+          <button class="pantry-btn" onclick="pantrySelectNone()">✗ Clear all</button>
+        </div>
+        <div class="pantry-section" id="psec-sauces">
+          <div class="pantry-section-header" onclick="togglePantrySection('sauces')">
+            <span class="pantry-section-icon">🫙</span> <span class="pantry-section-title">Sauces & Condiments</span>
+            <span class="pantry-section-count" id="pcount-sauces">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-sauces"></div></div>
+        </div>
+        <div class="pantry-section" id="psec-spices">
+          <div class="pantry-section-header" onclick="togglePantrySection('spices')">
+            <span class="pantry-section-icon">🌶️</span> <span class="pantry-section-title">Spices & Dried Herbs</span>
+            <span class="pantry-section-count" id="pcount-spices">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-spices"></div></div>
+        </div>
+        <div class="pantry-section" id="psec-fresh">
+          <div class="pantry-section-header" onclick="togglePantrySection('fresh')">
+            <span class="pantry-section-icon">🥬</span>
+            <span class="pantry-section-title">Fresh Produce & Aromatics</span>
+            <span class="pantry-section-count" id="pcount-fresh">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-fresh"></div></div>
+        </div>
+        <div class="pantry-section" id="psec-dairy">
+          <div class="pantry-section-header" onclick="togglePantrySection('dairy')">
+            <span class="pantry-section-icon">🥛</span> <span class="pantry-section-title">Dairy & Eggs</span>
+            <span class="pantry-section-count" id="pcount-dairy">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-dairy"></div></div>
+        </div>
+        <div class="pantry-section" id="psec-staples">
+          <div class="pantry-section-header" onclick="togglePantrySection('staples')">
+            <span class="pantry-section-icon">🏺</span> <span class="pantry-section-title">Pantry Staples</span>
+            <span class="pantry-section-count" id="pcount-staples">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-staples"></div></div>
+        </div>
+        <div class="pantry-section" id="psec-proteins">
+          <div class="pantry-section-header" onclick="togglePantrySection('proteins')">
+            <span class="pantry-section-icon">💪</span> <span class="pantry-section-title">Proteins</span>
+            <span class="pantry-section-count" id="pcount-proteins">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-proteins"></div></div>
+        </div>
+        <div class="pantry-section" id="psec-carbs">
+          <div class="pantry-section-header" onclick="togglePantrySection('carbs')">
+            <span class="pantry-section-icon">🍚</span> <span class="pantry-section-title">Carbs</span>
+            <span class="pantry-section-count" id="pcount-carbs">—</span> <span class="pantry-section-arrow">▼</span>
+          </div>
+          <div class="pantry-section-body"><div class="ingredient-grid" id="pantry-carbs"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="recipeModal" onclick="closeModal(event)">
+      <div class="modal" role="dialog">
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+        <button class="modal-share-btn" id="modalShareBtn" onclick="shareRecipe()">
+          <span class="share-icon">🔗</span> Share
+        </button>
+        <div class="modal-header">
+          <div class="modal-meta"><span class="modal-num" id="modalNum"></span><span class="card-time" id="modalTime"></span><button type="button" class="modal-fav-btn" id="modalFavBtn" aria-pressed="false" onclick="currentModalRecipe && toggleFavorite(currentModalRecipe.id)">♡ Save</button><span class="modal-time-split" id="modalTimeSplit" style="display: none"></span></div>
+          <div class="modal-title" id="modalTitle"></div>
+        </div>
+        <div class="modal-body">
+          <div class="modal-header-collapsible" id="modalCollapsible">
+            <div class="modal-desc" id="modalDesc"></div>
+            <div id="modalHintBox" class="recipe-hint-box" style="display:none"><span class="hint-icon">📌</span><span id="modalHintText"></span></div>
+            <div class="modal-macro-row">
+              <div class="modal-macro mk"><span class="mv" id="mKcal">—</span><span class="ml">kcal</span></div>
+              <div class="modal-macro mp"><span class="mv" id="mProt">—</span><span class="ml">protein</span></div>
+              <div class="modal-macro mc"><span class="mv" id="mCarbs">—</span><span class="ml">carbs</span></div>
+              <div class="modal-macro mf"><span class="mv" id="mFat">—</span><span class="ml">fat</span></div>
+            </div>
+            <div style="font-size:9px;color:var(--muted);text-align:right;margin-top:-6px;margin-bottom:2px;">per portion · <span id="modalServingLabel">1 serving</span></div>
+            <div id="modalTagsRow" style="display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 0 4px"></div>
+          </div>
+          <div class="modal-tabs" id="modalTabs"></div>
+          <div class="modal-tab-content active" id="tab-ingredients"></div>
+          <div class="modal-tab-content" id="tab-recipe"></div>
+          <div class="modal-tab-content" id="tab-video"></div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <strong>FIT NIIKITER'S RECIPE VAULT</strong> · HIGH PROTEIN · LOW CALORIE · HEALTHY ·
+      <a href="mailto:fitniikiter@gmail.com" style="color: var(--muted); text-decoration: none">fitniikiter@gmail.com</a>
+      <div
+        style="
+          margin-top: 10px;
+          font-size: 10px;
+          color: var(--faint);
+          font-weight: 300;
+          line-height: 1.6;
+          max-width: 700px;
+          margin-left: auto;
+          margin-right: auto;
+        "
+      >
+        All macro and nutritional values are based on USDA FoodData Central data (fdc.nal.usda.gov) and calculated from raw ingredient weights. Values may vary depending on brand, preparation method, and exact portion size. This website is for informational purposes only and does not constitute medical or nutritional advice. Consult a qualified professional before making significant dietary changes.
+      </div>
+    </footer>
+    <script src="nutrition.js?v=202611151" defer></script>
+  <script src="recipes.js?v=202611171" defer></script>
+    <script src="app.js?v=202611176" defer></script>
+    <div class="hiw-overlay" id="hiwOverlay" onclick="event.target === this && closeHowItWorksModal()">
+      <div class="hiw-modal">
+        <button class="hiw-modal-close" onclick="closeHowItWorksModal()">✕</button>
+        <h2>💡 How It Works</h2>
+        <p class="hiw-modal-sub">Everything you need to know to get the most out of this Recipe Vault.</p>
+        <div class="hiw-section">
+          <div class="hiw-section-title">⚖️ Portions & Macros</div>
+          <div class="hiw-step">
+            <strong>Every number is per portion</strong> — the macros on a card, in the recipe and in the Randomizer
+            are always the same calculation, using that recipe's own protein (beef for a beef recipe).
+          </div>
+          <div class="hiw-step">
+            <strong>Protein weight</strong> — In the filter panel, enter how many grams of raw protein you cook with.
+            Every card updates live. Inside a recipe you can switch the cut: Thigh/Breast or 20%/5% beef.
+          </div>
+          <div class="hiw-step">
+            <strong>Carb weight</strong> — One amount, shown as dry rice. Potatoes, noodles and bread are converted
+            automatically, because they need different gram amounts for the same meal.
+          </div>
+          <div class="hiw-step">
+            <strong>Servings</strong> — The weights are your batch total. With 2 servings the batch is split in two,
+            and the ingredient list shows the sauce for both portions.
+          </div>
+        </div>
+        <div class="hiw-section">
+          <div class="hiw-section-title">🎯 Set Weight Auto — Protein</div>
+          <div class="hiw-badge">⚡ Smart Feature</div>
+          <div class="hiw-step">
+            The <strong>"Set weight auto"</strong> checkbox next to <b>Min Protein</b> automatically calculates how much
+            protein you need to weigh out so that every recipe hits your protein target — based on your active protein
+            source and serving count.
+          </div>
+          <div class="hiw-step">
+            <b>Example:</b> You want <strong>50g protein per serving</strong> for 2 servings → enable Set weight auto →
+            the tool back-calculates the exact grams of chicken needed and updates all macro cards automatically.
+          </div>
+          <div class="hiw-highlight">
+            <strong>Pro tip:</strong> Use this with the Min Protein filter to find recipes that always hit your daily
+            target — no manual math needed.
+          </div>
+        </div>
+        <div class="hiw-section">
+          <div class="hiw-section-title">🍚 Set Weight Auto — Carbs</div>
+          <div class="hiw-badge">⚡ Smart Feature</div>
+          <div class="hiw-step">
+            The <strong>"Set weight auto"</strong> checkbox next to <b>Max Carbs</b> works the same way but in reverse —
+            enter your carb target per serving and it automatically calculates how many grams of each carb source (rice,
+            potato, noodle, bread) you'd need to weigh out to stay at or under that limit.
+          </div>
+          <div class="hiw-step">
+            <b>Example:</b> Max <strong>50g carbs per serving</strong> → Rice: ~64g raw · Potato: ~294g raw · Noodle:
+            ~70g raw · Bread: ~102g raw. Each carb type gets its own weight because their carb density differs
+            significantly.
+          </div>
+          <div class="hiw-highlight">
+            <strong>Pro tip:</strong> Combine with Max Carbs filter to only show recipes that actually fit — then the
+            carb weights in the calculator already match your target automatically.
+          </div>
+        </div>
+        <div class="hiw-section">
+          <div class="hiw-section-title">🔍 Filters & Search</div>
+          <div class="hiw-step">
+            <strong>Search</strong> — Type any keyword (dish name, ingredient, cuisine) to instantly filter recipes.
+          </div>
+          <div class="hiw-step">
+            <strong>Protein, carbs & cuisine</strong> — Switch off what you don't want to see. Multiple filters stack,
+            and the number on the Filter button shows how many are active.
+          </div>
+          <div class="hiw-step">
+            <strong>Macro filter</strong> — Set max kcal, min protein, max carbs, max fat, min score or max prep time
+            to only show recipes that fit your targets.
+          </div>
+          <div class="hiw-step">
+            <strong>Diet & allergies</strong> — Vegetarian, Halal, Gluten-Free, No Eggs and more. These check the whole
+            ingredient list, not just the main protein. Reset brings everything back.
+          </div>
+        </div>
+        <div class="hiw-section">
+          <div class="hiw-section-title">♥ Favorites, Sorting & Cook Mode</div>
+          <div class="hiw-step">
+            <strong>Favorites</strong> — Tap the heart on a recipe to save it, then tap “Favorites” above the list to
+            see only those. Saved in this browser.
+          </div>
+          <div class="hiw-step">
+            <strong>Sort</strong> — Order the list by calories, protein, protein per calorie, time or satiety score.
+          </div>
+          <div class="hiw-step">
+            <strong>Cook mode</strong> — In a recipe, open the Recipe tab and tap “Start cooking” for one step at a
+            time in large type. Your screen stays on while you cook.
+          </div>
+        </div>
+        <div class="hiw-section">
+          <div class="hiw-section-title">🎲 Calculator & Randomizer</div>
+          <div class="hiw-step">
+            <strong>Calorie Calculator</strong> — Enter your stats and goal to get your daily calories and macros.
+          </div>
+          <div class="hiw-step">
+            <strong>Randomizer</strong> — Rolls a full day of meals for a daily target and sizes each portion to its
+share of the day — the day never goes over the calories you entered (bulking aims up to 15% above).
+            Choose how many meals you eat, skip single meals with ✕, lock the ones you like, reroll the rest, and tap
+            a meal to cook exactly that portion.
+          </div>
+          <div class="hiw-step">
+            <strong>Shopping list & sharing</strong> — “Shopping list” adds up the ingredients of the whole day.
+            “Share this day” creates a link that opens the same meals and portions.
+          </div>
+        </div>
+        <div class="hiw-section hiw-section-pantry">
+          <div class="hiw-section-title">🛒 My Pantry</div>
+          <div class="hiw-step">
+            <strong>Disable ingredients you don't have</strong> — any recipe using a disabled ingredient gets filtered
+            out automatically. Settings are saved in your browser.
+          </div>
+          <div class="hiw-step">
+            <strong>Dietary presets</strong> — toggle Lactose-Free, Gluten-Free, No Pork and others to mass-disable all
+            matching ingredients at once.
+          </div>
+        </div>
+        <div class="hiw-section">
+          <div class="hiw-section-title">📖 Recipe Details</div>
+          <div class="hiw-step">
+            Tap any recipe card to open the full recipe with <strong>live macro breakdown per ingredient</strong>,
+            step-by-step instructions and 80/20 hacks.
+          </div>
+          <div class="hiw-step">
+            <strong>Ingredients are clickable</strong> — tap any ingredient to see its individual macro contribution
+            based on your current weight settings.
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Cook mode: one step at a time, full screen -->
+    <div class="cook-overlay" id="cookOverlay" role="dialog" aria-modal="true" aria-label="Cook mode">
+      <div class="cook-head">
+        <div class="cook-head-text">
+          <div class="cook-title" id="cookTitle"></div>
+          <div class="cook-progress" id="cookProgress"></div>
+        </div>
+        <button type="button" class="cook-close" onclick="closeCookMode()" aria-label="Close cook mode">✕</button>
+      </div>
+      <div class="cook-bar"><div id="cookBar"></div></div>
+      <div class="cook-body" id="cookBody">
+        <div class="cook-step">
+          <div class="cook-num" id="cookNum"></div>
+          <div class="cook-text" id="cookText"></div>
+          <ul class="cook-details" id="cookDetails"></ul>
+          <div class="cook-ings-wrap" id="cookIngsWrap">
+            <div class="cook-label">You need</div>
+            <div class="cook-ings" id="cookIngs"></div>
+          </div>
+        </div>
+        <div class="cook-upnext" id="cookUpNext" onclick="cookStep(1)">
+          <div class="cook-label">Up next</div>
+          <div id="cookUpNextText"></div>
+        </div>
+      </div>
+      <div class="cook-nav">
+        <button type="button" id="cookPrev" onclick="cookStep(-1)">← Back</button>
+        <button type="button" id="cookNext" class="primary" onclick="cookStep(1)">Next →</button>
+      </div>
+    </div>
+    <!-- Shopping list for the Randomizer's planned day -->
+    <div class="shop-overlay" id="shopOverlay" onclick="event.target === this && closeShoppingList()">
+      <div class="shop-sheet" role="dialog" aria-modal="true" aria-label="Shopping list">
+        <div class="shop-head">
+          <div>
+            <h2>🛒 Shopping list</h2>
+            <div class="shop-meals" id="shopMeals"></div>
+          </div>
+          <button type="button" class="cook-close" onclick="closeShoppingList()" aria-label="Close shopping list">✕</button>
+        </div>
+        <div class="shop-body" id="shopBody"></div>
+        <div class="shop-foot">
+          <span>Amounts are for one portion of each meal.</span>
+          <button type="button" class="primary" onclick="shareShoppingList()">Share / copy list</button>
+        </div>
+      </div>
+    </div>
+    <!-- Opened from a shared Randomizer link whose target differs from the visitor's -->
+    <div class="reset-modal-overlay" id="sharedDayOverlay">
+      <div class="reset-modal shared-day-modal" role="dialog" aria-modal="true" aria-label="Shared day of meals">
+        <h3>🎲 A shared day of meals</h3>
+        <p>These meals were planned for a different daily target than yours. Which one do you want to use?</p>
+        <div class="shared-day-option">
+          <div class="shared-day-label">Their target</div>
+          <div class="shared-day-values" id="sharedDayTheirs"></div>
+          <button type="button" class="shared-day-btn primary" onclick="resolveSharedDay(true)">Use their targets</button>
+          <div class="shared-day-hint">Portions stay exactly as shared. Replaces your saved target.</div>
+        </div>
+        <div class="shared-day-option">
+          <div class="shared-day-label">Your target</div>
+          <div class="shared-day-values" id="sharedDayMine"></div>
+          <button type="button" class="shared-day-btn" onclick="resolveSharedDay(false)">Keep mine — adapt the portions</button>
+          <div class="shared-day-hint">Same meals, portions re-sized to your target.</div>
+        </div>
+      </div>
+    </div>
+    <div class="reset-modal-overlay" id="resetConfirmOverlay">
+      <div class="reset-modal">
+        <h3>⚠️ Reset Everything?</h3>
+        <p>
+          This will also reset your <strong>Diet &amp; Allergies</strong> filters.
+        </p>
+        <div class="reset-modal-btns">
+          <button
+            class="reset-cancel-btn"
+            onclick="document.getElementById('resetConfirmOverlay').classList.remove('open')"
+          >
+            Cancel
+          </button>
+          <button class="reset-confirm-btn" onclick="doResetAll()">Yes, Reset All</button>
+        </div>
+      </div>
+    </div>
+    <button id="scrollTopBtn" title="Back to top">&#8679;</button>
+    <script>
+      (function () {
+        const btn = document.getElementById("scrollTopBtn");
+        window.addEventListener("scroll", function () {
+          if (window.scrollY > 400) {
+            btn.classList.add("visible");
+          } else {
+            btn.classList.remove("visible");
+          }
+        }, { passive: true });
+        btn.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      })();
+    </script>
+  </body>
+</html>

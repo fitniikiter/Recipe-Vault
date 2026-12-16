@@ -23,6 +23,11 @@ NO backend. NO framework. NO external code dependencies. Always free.
 - Per-recipe share previews: /r/<id>/index.html stubs + /og/<id>.png images.
 - Standalone pages (not part of the SPA): fat-loss-guide.html, trainingsplan.html,
   model.html.
+- /alt — FROZEN copy of the old Recipe Vault (state 2026-12-16, English, 16 test
+  recipes). Self-contained (own fonts, no service worker, noindex). Do NOT edit it;
+  the root site is being rebuilt around Meal-Prep-Kits (see brand.md in the
+  fitniikiter/life-os repo, memory/brand.md). Git backup: branch
+  claude/recipe-vault-backup-2026-12-16.
 
 To edit: UI/style → style.css · app logic → app.js · recipes → recipes-archive.js.
 Read only the file you need — that's the whole point of the split.
@@ -38,7 +43,8 @@ diet filters, calculator inputs, Randomizer target + planned day, theme.
 ## Rules — ALWAYS FOLLOW
 - Always push directly to main after every change automatically
 - All code comments in English
-- All recipe content in English (brand names in parentheses ok)
+- All recipe content in German (titles, descriptions, ingredients, steps, hacks, notes).
+  Brand names stay as they are. Code, comments and data keys stay English.
 - No external code dependencies ever (fonts/images are hosted content, not code deps)
 - FOUNDATION PHASE: the site runs on a 16-recipe test set until macro logic,
   data format, pages and design are finished. Do NOT add new recipes yet.
