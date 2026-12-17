@@ -46,8 +46,10 @@ diet filters, calculator inputs, Randomizer target + planned day, theme.
 - All recipe content in German (titles, descriptions, ingredients, steps, hacks, notes).
   Brand names stay as they are. Code, comments and data keys stay English.
 - No external code dependencies ever (fonts/images are hosted content, not code deps)
-- FOUNDATION PHASE: the site runs on a 16-recipe test set until macro logic,
-  data format, pages and design are finished. Do NOT add new recipes yet.
+- KIT PHASE: the site is being rebuilt around Meal-Prep-Kits. The plan (data
+  format, pages, kit calculator, validator rules) is in docs/kit-format.md, read it
+  first. No new recipes in the old R/RECIPE_DETAILS format; the archive is only a
+  pool that kits are built from.
 - Archive recipe count: 198 — displayNum runs 1–198 with no gaps, next new one is 199
   (the test set keeps the original displayNum, so it has gaps on screen)
 
