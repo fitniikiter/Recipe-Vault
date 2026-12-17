@@ -44,12 +44,12 @@ Content (titles, steps, notes) is German. Code, comments and data keys are Engli
     name: "Tofu (natur)", nutKey: "tofu", gPerKit: 200
   },
   bag: [                           // packed raw, amounts PER KIT
-    { name: "Udon-Nudeln", g: 200, nutKey: "udon" },
+    { name: "Udon-Nudeln", nutKey: "udon", g: 200, amt: "1 Packung" }, // amt = display text
     { name: "Pak Choi", g: 80, nutKey: "pak_choi" }
   ],
   sauce: [ /* same shape, goes into the bag */ ],
   cookDay: [                       // added fresh on cooking day — acids, dairy, herbs
-    { name: "Limette", amt: "1/4", nutKey: null }
+    { name: "Wasser", amt: "350 ml" }   // counts for macros only with nutKey + g
   ],
   packSteps: ["…"],
   cookSteps: ["…"],
@@ -87,7 +87,7 @@ Only the base protein changes per kit; the rest of the kit stays at its per-kit
 amount. Inputs are remembered per kit in localStorage.
 
 ## Order of work
-1. `KITS` data file + validator + 1–2 example kits (Ramen-Kit from the reference)
+1. ✅ `kits.js` + `kit-engine.js` + `tools/validate-kits.js` + Ramen-Kit (2026-12-17)
 2. Kit grid + kit detail (Packen / Kochen) + kit calculator
 3. Einkaufsliste
 4. Mein Gefrierfach

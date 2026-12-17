@@ -16,6 +16,10 @@ NO backend. NO framework. NO external code dependencies. Always free.
 - recipes-archive.js (~600KB) — the FULL catalog (198 recipes), NOT loaded by the
   site. Source of truth for recipe content. `node tools/build-testset.js`
   rebuilds recipes.js from it (`--all` restores the full catalog).
+- kits.js — the Meal-Prep-Kits (`const KITS`), German content, amounts per kit.
+  kit-engine.js — shared macro math + kit calculator (browser globals + Node).
+  tools/validate-kits.js checks them (also run by tools/check.js). Not loaded by
+  index.html yet (step 2 of docs/kit-format.md).
 - nutrition.js (~46KB) — nutrition lookup DB (NUTRITION_DB, NUTRITION_DISPLAY,
   NUTRITION_CARBS) used by the calculator / nutrition checks.
 - manifest.json + sw.js + icon-192.png + icon-512.png + og-image.png + avatar.jpg

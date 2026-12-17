@@ -7,6 +7,7 @@
 // 1. validate-recipes.js          schema + placeholders        (fails on errors)
 // 2. check-ingredient-coverage.js every ingredient has nutrition data
 // 3. check-recipe-macros.js       macro plausibility flags (to read, not to zero out)
+// 4. validate-kits.js             Meal-Prep-Kits: schema, freezer rules, macros
 const { spawnSync } = require("child_process");
 const path = require("path");
 const REPO = path.join(__dirname, "..");
@@ -28,5 +29,9 @@ for (const file of ["recipes-archive.js", "recipes.js"]) {
   console.log(`\n── Macro plausibility: ${file} ── ${flagged ?? "?"} flagged (run tools/check-recipe-macros.js ${file} for details)`);
   if (flagged === undefined) { failed = true; console.log(tail(mac.stdout + mac.stderr, 6)); } // flags are for reading; only a crash fails
 }
+const kv = tool("validate-kits.js");
+console.log("\n── Kits ──\n" + kv.stdout.trimEnd());
+if (kv.status !== 0) failed = true;
+
 console.log(failed ? "\n✗ CHECK FAILED" : "\n✓ All checks passed");
 process.exit(failed ? 1 : 0);

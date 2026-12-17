@@ -878,6 +878,23 @@ const NUTRITION_DB = {
     kcal: 44, p: 3, c: 9, f: 1,
     unit_g: {"handful":10}, typical_g: 8, emoji: "🌿", category: "fresh",
   },
+  // Kit ingredients (added 2026-12-17 for the Meal-Prep-Kits).
+  enoki: {
+    // USDA SR Legacy "Mushrooms, enoki, raw"
+    kcal: 37, p: 2.66, c: 7.81, f: 0.29,
+    unit_g: {"pack":150}, typical_g: 50, emoji: "🍄", category: "fresh",
+  },
+  udon: {
+    // Pre-cooked vacuum-packed udon (no USDA entry): typical label values.
+    // Check against the pack you actually buy.
+    kcal: 130, p: 3.2, c: 27, f: 0.5,
+    unit_g: {"pack":200}, typical_g: 200, emoji: "🍜", category: "carbs",
+  },
+  tofu_fried: {
+    // USDA SR Legacy "Tofu, fried" (frozen tofu puffs are close to this)
+    kcal: 271, p: 17.2, c: 10.5, f: 20.2,
+    unit_g: {"g":1}, typical_g: 30, emoji: "🧈", category: "proteins",
+  },
   mushroom: {
     kcal: 22, p: 3.1, c: 3.3, f: 0.3,
     unit_g: {"whole":20}, typical_g: 80, emoji: "🍄", category: "fresh",
