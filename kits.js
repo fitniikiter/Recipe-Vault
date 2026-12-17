@@ -40,7 +40,7 @@ const KITS = [
       { name: "Knoblauch, gerieben", nutKey: "garlic", g: 5, amt: "1 Zehe" },
     ],
     cookDay: [
-      { name: "Wasser", amt: "350 ml" },
+      { name: "Wasser", amt: "350 ml", noShop: true },
       { name: "Optional: Sesam oder Chiliöl", amt: "nach Lust" },
     ],
     packSteps: [

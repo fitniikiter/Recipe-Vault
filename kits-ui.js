@@ -2,8 +2,10 @@
 //  kits-ui.js — the Kits tab: grid, kit detail (Packen / Kochen)
 //  and the kit calculator. Data: kits.js · math: kit-engine.js.
 //  Routing: #kits/<id> opens a kit, no hash (or #kits) shows the grid.
+//  #kits/einkaufsliste shows the shopping list.
 //  Saved in localStorage: calculator inputs per kit ("kitCalc:<id>"),
-//  grid filters ("kitFilters").
+//  grid filters ("kitFilters"), kits on the shopping list ("kitList",
+//  array of ids) and ticked-off list items ("kitListChecked").
 // ============================================================
 (function () {
   "use strict";
@@ -13,7 +15,8 @@
   const THAW_LABEL = { frozen: "direkt aus dem TK", fridge: "über Nacht im Kühlschrank auftauen" };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const fmtG = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 0 : 1).replace(".", ",") + " kg" : Math.round(g) + " g");
+  // 1750 → "1,75 kg", 1500 → "1,5 kg", 480 → "480 g"
+  const fmtG = (g) => (g >= 1000 ? String(+(g / 1000).toFixed(2)).replace(".", ",") + " kg" : Math.round(g) + " g");
   const fmtEuro = (v) => v.toFixed(2).replace(".", ",") + " €";
   const store = {
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -22,11 +25,37 @@
 
   let filters = store.get("kitFilters", { protein: "all", method: "all" });
   let detailTab = "pack";
+  let shopList = store.get("kitList", []).filter((id) => KITS.some((k) => k.id === id));
+  let checked = store.get("kitListChecked", {});
+  const LIST_ROUTE = "einkaufsliste";
+  const CAT_LABEL = { proteins: "Protein", fresh: "Obst und Gemüse", carbs: "Nudeln, Reis und Co.", dairy: "Kühlregal", sauces: "Soßen und Pasten", spices: "Gewürze", staples: "Vorrat" };
+  const CAT_ORDER = ["proteins", "fresh", "carbs", "dairy", "sauces", "spices", "staples"];
+
+  const onList = (id) => shopList.includes(id);
+  function toggleList(id) {
+    shopList = onList(id) ? shopList.filter((x) => x !== id) : shopList.concat(id);
+    store.set("kitList", shopList);
+  }
+  function listButton(kit, cls) {
+    return `<button type="button" class="kit-list-btn${onList(kit.id) ? " on" : ""} ${cls || ""}" data-list="${kit.id}">${onList(kit.id) ? "✓ Auf der Einkaufsliste" : "+ Einkaufsliste"}</button>`;
+  }
+  // Wires every list button inside `root`; `after` re-renders what changed.
+  function bindListButtons(root, after) {
+    root.querySelectorAll(".kit-list-btn").forEach((b) => b.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      toggleList(b.dataset.list);
+      after();
+    }));
+  }
+  function listBar() {
+    const n = shopList.length;
+    return `<a class="kit-listbar${n ? " has" : ""}" href="#kits/${LIST_ROUTE}">🛒 Einkaufsliste${n ? ` · ${n} ${n === 1 ? "Kit" : "Kits"}` : ""} →</a>`;
+  }
 
   function kitById(id) { return KITS.find((k) => k.id === id); }
   function idFromHash() {
     const m = window.location.hash.match(/^#kits\/([a-z0-9-]+)/);
-    return m && kitById(m[1]) ? m[1] : null;
+    return m && (m[1] === LIST_ROUTE || kitById(m[1])) ? m[1] : null;
   }
 
   function macroRow(m) {
@@ -49,15 +78,16 @@
   function renderGrid(root) {
     const list = KITS.filter((k) => (filters.protein === "all" || k.protein === filters.protein) && (filters.method === "all" || k.method === filters.method));
     root.innerHTML = `
+      ${listBar()}
       <div class="kit-filters">${chipGroup("protein", PROTEIN_LABEL)}${chipGroup("method", METHOD_LABEL)}</div>
       <div class="grid kit-grid">${list.map((k) => {
         const m = kitMacros(k, NUTRITION_DB);
-        return `<a class="card kit-card" href="#kits/${k.id}">
+        return `<div class="card kit-card">
           <div class="card-top">
             <div class="card-num">#${String(k.num).padStart(3, "0")}</div>
             <div class="card-time">🔥 ${k.cookTime} Min kochen</div>
           </div>
-          <div class="card-title">${esc(k.title)}</div>
+          <a class="card-title kit-card-link" href="#kits/${k.id}">${esc(k.title)}</a>
           <div class="card-desc">${esc(k.desc)}</div>
           <div class="kit-badges">
             <span class="kit-badge">${PROTEIN_LABEL[k.protein]}</span>
@@ -66,14 +96,15 @@
           </div>
           ${macroRow(m)}
           <div class="kit-per">pro Kit · ca., selbst gerechnet</div>
-          <div class="card-click-hint">Kit öffnen →</div>
-        </a>`;
+          <div class="kit-card-foot">${listButton(k)}<span class="card-click-hint">Kit öffnen →</span></div>
+        </div>`;
       }).join("") || '<p class="kit-empty">Kein Kit passt zu diesem Filter.</p>'}</div>`;
     root.querySelectorAll(".kit-chip").forEach((b) => b.addEventListener("click", () => {
       filters[b.dataset.filter] = b.dataset.value;
       store.set("kitFilters", filters);
       renderGrid(root);
     }));
+    bindListButtons(root, () => renderGrid(root));
   }
 
   // ── Detail ────────────────────────────────────────────
@@ -84,7 +115,7 @@
 
   function renderDetail(root, kit) {
     root.innerHTML = `
-      <a class="kit-back" href="#kits">← Alle Kits</a>
+      <div class="kit-topbar"><a class="kit-back" href="#kits">← Alle Kits</a>${listBar()}</div>
       <div class="kit-head">
         <div class="card-num">#${String(kit.num).padStart(3, "0")}</div>
         <h2 class="kit-title">${esc(kit.title)}</h2>
@@ -139,7 +170,9 @@
         <div class="kit-calc-result">${fmtG(r.baseGPerKit)} ${esc(kit.base.name)} pro Kit</div>
         ${macroRow(r.perKit)}
         <div class="kit-per">pro Kit · ca., selbst gerechnet</div>
-        ${sug}`;
+        ${sug}
+        ${listButton(kit, "wide")}`;
+      bindListButtons(root.querySelector("#kitCalcOut"), () => { root.querySelector(".kit-listbar").outerHTML = listBar(); update(); });
       const b = root.querySelector(".kit-suggest");
       b && b.addEventListener("click", () => { count.value = b.dataset.kits; update(); });
       renderTab(root, kit, r);
@@ -186,6 +219,82 @@
     }
   }
 
+  // ── Shopping list ─────────────────────────────────────
+  // Sums every kit on the list (with the amounts from its calculator) by
+  // nutrition key, grouped by store section. Cooking-day items without
+  // grams are listed as text ("× N Kits").
+  function buildList() {
+    const rows = {}, extras = {}, kits = [];
+    for (const id of shopList) {
+      const kit = kitById(id);
+      const s = calcState(kit);
+      const r = kitCalc(kit, NUTRITION_DB, s.total, s.kits);
+      kits.push({ kit, r });
+      kitItems(kit, r.baseGPerKit).forEach((it) => {
+        const key = it.nutKey;
+        const row = rows[key] || (rows[key] = { key, name: it.name, g: 0, cat: (NUTRITION_DB[key] || {}).category || "staples" });
+        row.g += it.g * r.kits;
+      });
+      // Same item in several kits (e.g. "Sesam") → one line with the kit count.
+      kit.cookDay.filter((it) => !it.nutKey && !it.noShop).forEach((it) => {
+        const x = extras[it.name] || (extras[it.name] = { key: "x:" + it.name, name: it.name, per: it.amt, n: 0 });
+        x.n += r.kits;
+      });
+    }
+    const extraList = Object.values(extras).map((x) => Object.assign(x, { amt: `${x.per} · für ${x.n} Kits` }));
+    return { kits, rows: Object.values(rows), extras: extraList };
+  }
+
+  function listText(data) {
+    const lines = ["Einkaufsliste (" + data.kits.map((k) => `${k.r.kits}× ${k.kit.title}`).join(", ") + ")"];
+    for (const cat of CAT_ORDER) {
+      const rows = data.rows.filter((r) => r.cat === cat);
+      if (rows.length) lines.push("", CAT_LABEL[cat] + ":", ...rows.map((r) => `- ${r.name}: ${fmtG(r.g)}`));
+    }
+    if (data.extras.length) lines.push("", "Für die Kochtage:", ...data.extras.map((e) => `- ${e.name}: ${e.amt}`));
+    return lines.join("\n");
+  }
+
+  function renderList(root) {
+    const data = buildList();
+    const item = (key, name, amt) => `<label class="kit-check${checked[key] ? " done" : ""}"><input type="checkbox" data-key="${esc(key)}"${checked[key] ? " checked" : ""}><span class="kit-check-name">${esc(name)}</span><span class="kit-check-amt">${esc(amt)}</span></label>`;
+    root.innerHTML = `
+      <a class="kit-back" href="#kits">← Alle Kits</a>
+      <div class="kit-head"><h2 class="kit-title">Einkaufsliste</h2></div>
+      ${!data.kits.length ? `<p class="kit-empty">Noch keine Kits auf der Liste. Tipp bei einem Kit auf „+ Einkaufsliste“. Die Mengen kommen aus dem Kit-Rechner des Kits.</p>` : `
+      <section class="kit-calc">
+        <div class="kit-calc-title">Deine Kits</div>
+        ${data.kits.map(({ kit, r }) => `<div class="kit-list-kit">
+          <a href="#kits/${kit.id}">${esc(kit.title)}</a>
+          <span>${r.kits} Kits · ${fmtG(r.baseGPerKit * r.kits)} ${esc(kit.base.name)}</span>
+          <button type="button" class="kit-list-remove" data-list="${kit.id}" aria-label="${esc(kit.title)} entfernen">✕</button>
+        </div>`).join("")}
+        <p class="kit-per" style="text-align:left;margin:8px 0 0">Mengen ändern: Kit öffnen und im Kit-Rechner anpassen.</p>
+      </section>
+      ${CAT_ORDER.map((cat) => {
+        const rows = data.rows.filter((r) => r.cat === cat);
+        return rows.length ? `<div class="kit-section-title">${CAT_LABEL[cat]}</div><div class="kit-checks">${rows.map((r) => item(r.key, r.name, fmtG(r.g))).join("")}</div>` : "";
+      }).join("")}
+      ${data.extras.length ? `<div class="kit-section-title">Für die Kochtage</div><div class="kit-checks">${data.extras.map((e) => item(e.key, e.name, e.amt)).join("")}</div>` : ""}
+      <div class="kit-list-actions">
+        <button type="button" class="kit-tab active" id="kitListCopy">📋 Liste kopieren</button>
+        <button type="button" class="kit-tab" id="kitListReset">Haken zurücksetzen</button>
+      </div>`}`;
+    root.querySelectorAll(".kit-check input").forEach((c) => c.addEventListener("change", () => {
+      c.checked ? (checked[c.dataset.key] = 1) : delete checked[c.dataset.key];
+      store.set("kitListChecked", checked);
+      c.closest(".kit-check").classList.toggle("done", c.checked);
+    }));
+    root.querySelectorAll(".kit-list-remove").forEach((b) => b.addEventListener("click", () => { toggleList(b.dataset.list); renderList(root); }));
+    const copy = root.querySelector("#kitListCopy");
+    copy && copy.addEventListener("click", () => {
+      const done = () => { copy.textContent = "✓ Kopiert"; setTimeout(() => (copy.textContent = "📋 Liste kopieren"), 1500); };
+      navigator.clipboard ? navigator.clipboard.writeText(listText(data)).then(done, () => {}) : null;
+    });
+    const reset = root.querySelector("#kitListReset");
+    reset && reset.addEventListener("click", () => { checked = {}; store.set("kitListChecked", checked); renderList(root); });
+  }
+
   // ── Entry point (called by switchTab and on hash changes) ──
   function renderKits() {
     const root = document.getElementById("kitsRoot");
@@ -194,7 +303,7 @@
     if (id) {
       if (root.dataset.kit !== id) { detailTab = "pack"; window.scrollTo(0, 0); }
       root.dataset.kit = id;
-      renderDetail(root, kitById(id));
+      id === LIST_ROUTE ? renderList(root) : renderDetail(root, kitById(id));
     } else {
       root.dataset.kit = "";
       renderGrid(root);

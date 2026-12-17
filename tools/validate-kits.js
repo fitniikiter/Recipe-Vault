@@ -29,7 +29,7 @@ const CARB_MODES = ["bag", "fresh"];
 const THAW = ["frozen", "fridge"];
 const KIT_KEYS = ["id", "num", "title", "desc", "protein", "method", "carbMode", "packTime", "cookTime", "thaw",
   "freezerMonths", "costPerKit", "defaultKits", "base", "bag", "sauce", "cookDay", "packSteps", "cookSteps", "hacks", "image", "video"];
-const ITEM_KEYS = ["name", "nutKey", "g", "amt", "acidOk"];
+const ITEM_KEYS = ["name", "nutKey", "g", "amt", "acidOk", "noShop"]; // noShop: leave off the shopping list (e.g. water)
 // nutKeys that count as acid; dairy is detected by category.
 const ACIDS = new Set(["lemon", "lime", "rice_vinegar", "apple_cider_vinegar", "red_wine_vinegar", "white_vinegar", "balsamic", "vinegar"]);
 
@@ -47,6 +47,7 @@ KITS.forEach((kit, i) => {
   for (const key of Object.keys(kit)) if (!KIT_KEYS.includes(key)) err(k, `unknown key "${key}"`);
   for (const key of ["id", "title", "desc"]) if (!str(kit[key])) err(k, `${key} missing`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(kit.id || "")) err(k, "id must be kebab-case");
+  if (kit.id === "einkaufsliste") err(k, 'id "einkaufsliste" is reserved for the shopping list route');
   if (ids.has(kit.id)) err(k, "duplicate id"); ids.add(kit.id);
   if (kit.num !== i + 1) err(k, `num should be ${i + 1} (no gaps, in order)`);
   if (!PROTEINS.includes(kit.protein)) err(k, `protein "${kit.protein}" not in ${PROTEINS.join("|")}`);
