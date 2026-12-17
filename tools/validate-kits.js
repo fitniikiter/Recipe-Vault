@@ -47,7 +47,7 @@ KITS.forEach((kit, i) => {
   for (const key of Object.keys(kit)) if (!KIT_KEYS.includes(key)) err(k, `unknown key "${key}"`);
   for (const key of ["id", "title", "desc"]) if (!str(kit[key])) err(k, `${key} missing`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(kit.id || "")) err(k, "id must be kebab-case");
-  if (kit.id === "einkaufsliste") err(k, 'id "einkaufsliste" is reserved for the shopping list route');
+  if (["einkaufsliste", "gefrierfach"].includes(kit.id)) err(k, `id "${kit.id}" is reserved for a route of the Kits tab`);
   if (ids.has(kit.id)) err(k, "duplicate id"); ids.add(kit.id);
   if (kit.num !== i + 1) err(k, `num should be ${i + 1} (no gaps, in order)`);
   if (!PROTEINS.includes(kit.protein)) err(k, `protein "${kit.protein}" not in ${PROTEINS.join("|")}`);

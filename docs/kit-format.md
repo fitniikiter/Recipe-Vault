@@ -90,5 +90,5 @@ amount. Inputs are remembered per kit in localStorage.
 1. ✅ `kits.js` + `kit-engine.js` + `tools/validate-kits.js` + Ramen-Kit (2026-12-17)
 2. ✅ Kit grid + kit detail (Packen / Kochen) + kit calculator, `kits-ui.js` (2026-12-17)
 3. ✅ Einkaufsliste at `#kits/einkaufsliste`: amounts come from each kit's calculator, summed by nutKey, grouped by store section, tick-off + copy as text (2026-12-17)
-4. Mein Gefrierfach
+4. ✅ Mein Gefrierfach at `#kits/gefrierfach`: "gepackt" adds a batch with date, "1 gekocht" takes from the oldest (first in, first out), best-before from freezerMonths with warnings, counter of kits cooked (2026-12-17)
 5. Remove old tabs from the root (Recipes, Nutrition, Randomizer), keep Kalorienrechner

@@ -19,7 +19,7 @@ NO backend. NO framework. NO external code dependencies. Always free.
 - kits.js — the Meal-Prep-Kits (`const KITS`), German content, amounts per kit.
   kit-engine.js — shared macro math + kit calculator (browser globals + Node).
   kits-ui.js — the Kits tab (grid, detail with Packen/Kochen, kit calculator,
-  shopping list at #kits/einkaufsliste).
+  shopping list at #kits/einkaufsliste, freezer at #kits/gefrierfach).
   tools/validate-kits.js checks the kits (also run by tools/check.js).
 - nutrition.js (~46KB) — nutrition lookup DB (NUTRITION_DB, NUTRITION_DISPLAY,
   NUTRITION_CARBS) used by the calculator / nutrition checks.
@@ -46,7 +46,7 @@ class on `<html>` in index.html to bring it back.
 Saved in the visitor's browser only (localStorage): favorites, sort order,
 diet filters, calculator inputs, Randomizer target + planned day, theme,
 kit calculator inputs per kit (kitCalc:<id>), kit filters, shopping list
-(kitList, kitListChecked).
+(kitList, kitListChecked), freezer stock (kitFreezer) and kits cooked (kitCooked).
 
 ## Rules — ALWAYS FOLLOW
 - Always push directly to main after every change automatically
