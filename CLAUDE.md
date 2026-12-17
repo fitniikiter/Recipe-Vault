@@ -38,10 +38,13 @@ To edit: UI/style → style.css · app logic → app.js · recipes → recipes-a
 Read only the file you need — that's the whole point of the split.
 
 ## Tabs
-Kits (default, no hash; a kit opens at #kits/<id>) · Recipes (#recipes, old, goes
-away in step 5) · Calorie Calculator · Nutrition (compare view + ingredient database) ·
-Randomizer. My Pantry is switched OFF (not deleted): remove the `pantry-off`
-class on `<html>` in index.html to bring it back.
+Kits (default, no hash; a kit opens at #kits/<id>) · Calorie Calculator (#calc,
+still English, to translate). Recipes, Nutrition and Randomizer were removed from
+the nav in step 5 (2026-12-17): they live in /alt. An inline script in the <head>
+of index.html sends ?recipe= links (incl. the /r/<id> stubs) and #recipes /
+#nutrition / #randomizer to /alt. Their pages + code are still in index.html /
+app.js (hidden, TAB_IDS = kits + calc) — dead code to remove in a later cleanup.
+My Pantry is switched OFF (`pantry-off` class on <html>).
 
 Saved in the visitor's browser only (localStorage): favorites, sort order,
 diet filters, calculator inputs, Randomizer target + planned day, theme,

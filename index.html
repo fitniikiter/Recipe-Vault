@@ -39,9 +39,22 @@
 
 <!-- "pantry-off" disables the My Pantry feature (tab hidden, saved pantry
      state ignored). Remove the class to switch it back on — nothing was deleted. -->
-<html lang="en" class="pantry-off">
+<html lang="de" class="pantry-off">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The old Recipe Vault lives in /alt since the kit rebuild (2026-12-17).
+      // Send its links there: shared ?recipe= links (also from the /r/<id>
+      // stubs) and the removed tabs #recipes, #nutrition, #randomizer.
+      (function () {
+        function toAlt() {
+          var h = location.hash, q = location.search;
+          if (/[?&]recipe=/.test(q) || /^#(recipes|nutrition|randomizer)(\/|$)/.test(h)) location.replace("/alt/" + q + h);
+        }
+        toAlt();
+        window.addEventListener("hashchange", toAlt); // old hash typed or clicked on this page
+      })();
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <!-- Tints the mobile browser UI (address bar) to match the theme.
          Kept in sync with the light/dark toggle by syncThemeColor(). -->
@@ -49,39 +62,39 @@
     <!-- PWA: installable "Add to Home Screen" experience -->
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <meta name="apple-mobile-web-app-title" content="Recipe Vault" />
+    <meta name="apple-mobile-web-app-title" content="Meal Prep Kits" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>FIT NIIKITER'S RECIPE VAULT — High-Protein Macro Recipes</title>
+    <title>Nick | Meal Prep aber frisch: Meal-Prep-Kits</title>
 
     <!-- SEO -->
     <meta
       name="description"
-      content="Build-your-own high-protein recipes with macros already calculated. Pick a protein, carb and sauce and see the full macros instantly — always free."
+      content="Komplette Mahlzeiten roh einfrieren und abends in 10 Minuten frisch kochen. Meal-Prep-Kits mit Makros pro Kit, Kit-Rechner, Einkaufsliste und Gefrierfach. Kostenlos."
     />
     <link rel="canonical" href="https://fitniikiter.com/" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
     <!-- Open Graph (Facebook, WhatsApp, Discord, LinkedIn, iMessage) -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="FIT NIIKITER'S RECIPE VAULT" />
+    <meta property="og:site_name" content="Nick | Meal Prep aber frisch" />
     <meta property="og:url" content="https://fitniikiter.com/" />
-    <meta property="og:title" content="FIT NIIKITER'S RECIPE VAULT" />
+    <meta property="og:title" content="Meal Prep, aber frisch: Meal-Prep-Kits" />
     <meta
       property="og:description"
-      content="High-protein, macro-friendly recipes. Build your own meal and see the macros instantly — always free."
+      content="Komplette Mahlzeiten roh einfrieren, abends in 10 Minuten frisch kochen. Mit Makros pro Kit."
     />
     <meta property="og:image" content="https://fitniikiter.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="FIT NIIKITER'S RECIPE VAULT — high-protein, macro-friendly recipes" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:image:alt" content="Nick | Meal Prep aber frisch" />
+    <meta property="og:locale" content="de_DE" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FIT NIIKITER'S RECIPE VAULT" />
+    <meta name="twitter:title" content="Meal Prep, aber frisch: Meal-Prep-Kits" />
     <meta
       name="twitter:description"
-      content="High-protein, macro-friendly recipes. Build your own meal and see the macros instantly — always free."
+      content="Komplette Mahlzeiten roh einfrieren, abends in 10 Minuten frisch kochen. Mit Makros pro Kit."
     />
     <meta name="twitter:image" content="https://fitniikiter.com/og-image.png" />
 
@@ -99,20 +112,11 @@
       <button class="nav-tab active" onclick="switchTab('kits', this)">
         <span class="tab-icon">🧊</span><span class="tab-label">Kits</span>
       </button>
-      <button class="nav-tab" onclick="switchTab('recipes', this)">
-        <span class="tab-icon">📋</span><span class="tab-label">Recipes</span>
-      </button>
       <button class="nav-tab nav-tab-pantry" onclick="switchTab('pantry', this)">
         <span class="tab-icon">🧺</span><span class="tab-label">My Pantry</span>
       </button>
       <button class="nav-tab" onclick="switchTab('calc', this)">
-        <span class="tab-icon">🔥</span><span class="tab-label">Calorie Calculator</span>
-      </button>
-      <button class="nav-tab" onclick="switchTab('nutrition', this)">
-        <span class="tab-icon">🥦</span><span class="tab-label">Nutrition</span>
-      </button>
-      <button class="nav-tab" onclick="switchTab('randomizer', this)">
-        <span class="tab-icon">🎲</span><span class="tab-label">Randomizer</span>
+        <span class="tab-icon">🔥</span><span class="tab-label">Kalorienrechner</span>
       </button>
       <div class="theme-toggle">
         <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">
@@ -370,8 +374,7 @@
         <div class="calc2-header">
           <h2>Calorie Calculator</h2>
           <p>
-            Enter your stats and goal — get your daily calorie target and macros, then let the Randomizer plan a
-            day of recipes that fits them.
+            Enter your stats and goal and get your daily calorie target and macros.
           </p>
         </div>
         <div class="goal-selector">
@@ -490,7 +493,7 @@
             </div>
           </div>
           <div class="calc2-note" id="calc2Tip"></div>
-          <button class="calc2-btn calc2-btn-secondary" onclick="calcToRandomizer()">🎲 Plan a day of meals for this target →</button>
+          <!-- Randomizer moved to /alt (kit rebuild step 5); it comes back as the freezer picker. -->
           <div class="formula-accordion" id="formulaAccordion">
             <div
               class="formula-accordion-header"
@@ -847,7 +850,7 @@
       </div>
     </div>
     <footer>
-      <strong>FIT NIIKITER'S RECIPE VAULT</strong> · HIGH PROTEIN · LOW CALORIE · HEALTHY ·
+      <strong>NICK | MEAL PREP ABER FRISCH</strong> · <a href="/alt/" style="color: var(--muted)">altes Recipe Vault</a> ·
       <a href="mailto:fitniikiter@gmail.com" style="color: var(--muted); text-decoration: none">fitniikiter@gmail.com</a>
       <div
         style="
@@ -861,12 +864,12 @@
           margin-right: auto;
         "
       >
-        All macro and nutritional values are based on USDA FoodData Central data (fdc.nal.usda.gov) and calculated from raw ingredient weights. Values may vary depending on brand, preparation method, and exact portion size. This website is for informational purposes only and does not constitute medical or nutritional advice. Consult a qualified professional before making significant dietary changes.
+        Alle Makros sind ca. und selbst gerechnet, auf Basis der USDA FoodData Central (fdc.nal.usda.gov) und der rohen Zutatengewichte. Je nach Marke, Zubereitung und Portion können die Werte abweichen. Diese Seite ist keine medizinische oder Ernährungsberatung. Sprich vor größeren Ernährungsumstellungen mit einer Fachperson.
       </div>
     </footer>
     <script src="nutrition.js?v=202611151" defer></script>
   <script src="recipes.js?v=202611171" defer></script>
-    <script src="app.js?v=20261217" defer></script>
+    <script src="app.js?v=202612175" defer></script>
     <script src="kit-engine.js?v=20261217" defer></script>
     <script src="kits.js?v=202612172" defer></script>
     <script src="kits-ui.js?v=202612173" defer></script>

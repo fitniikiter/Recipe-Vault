@@ -2564,7 +2564,9 @@
       }
       // Tabs live in the URL hash (#calc, #nutrition, #randomizer) so a reload,
       // the Back button and shared links all land on the right tab.
-      const TAB_IDS = ["kits", "recipes", "calc", "nutrition", "randomizer"];
+      // Recipes, Nutrition and Randomizer moved to /alt (kit rebuild, step 5). Their
+      // pages stay in index.html (hidden) because older code still reads their DOM.
+      const TAB_IDS = ["kits", "calc"];
       let activeTab = "kits";
       function tabFromHash() {
         const t = window.location.hash.replace(/^#/, "").split("/")[0];
