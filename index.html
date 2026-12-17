@@ -372,86 +372,86 @@
     <div class="page" id="page-calc">
       <div class="calc2-page">
         <div class="calc2-header">
-          <h2>Calorie Calculator</h2>
+          <h2>Kalorienrechner</h2>
           <p>
-            Enter your stats and goal and get your daily calorie target and macros.
+            Gib deine Daten und dein Ziel ein und du bekommst deinen Kalorienbedarf und deine Makros pro Tag.
           </p>
         </div>
         <div class="goal-selector">
           <div class="goal-btn fat-loss active" id="goalFatLoss" onclick="setGoal('fat_loss')">
-            <span class="goal-icon">🔥</span> <span class="goal-label">Fat Loss</span>
-            <span class="goal-sub">Calorie deficit · preserve muscle</span>
+            <span class="goal-icon">🔥</span> <span class="goal-label">Abnehmen</span>
+            <span class="goal-sub">Kaloriendefizit · Muskeln halten</span>
           </div>
           <div class="goal-btn muscle" id="goalMuscle" onclick="setGoal('muscle')">
-            <span class="goal-icon">💪</span> <span class="goal-label">Muscle Gain</span>
-            <span class="goal-sub">Calorie surplus · maximize growth</span>
+            <span class="goal-icon">💪</span> <span class="goal-label">Muskelaufbau</span>
+            <span class="goal-sub">Kalorienüberschuss · sauber aufbauen</span>
           </div>
         </div>
         <div class="calc2-section">
-          <div class="calc2-section-title">Your Stats</div>
+          <div class="calc2-section-title">Deine Daten</div>
           <div style="margin-bottom: 12px">
-            <div class="calc2-field" style="margin-bottom: 6px"><label>Gender</label></div>
+            <div class="calc2-field" style="margin-bottom: 6px"><label>Geschlecht</label></div>
             <div class="gender-toggle">
-              <div class="gender-btn active" id="genderM" onclick="setGender('m')">♂ Male</div>
-              <div class="gender-btn" id="genderF" onclick="setGender('f')">♀ Female</div>
+              <div class="gender-btn active" id="genderM" onclick="setGender('m')">♂ Mann</div>
+              <div class="gender-btn" id="genderF" onclick="setGender('f')">♀ Frau</div>
             </div>
           </div>
           <div class="calc2-grid">
             <div class="calc2-field">
-              <label>Age</label> <input type="number" id="c2Age" placeholder="25" min="14" max="90" />
+              <label>Alter</label> <input type="number" id="c2Age" placeholder="25" min="14" max="90" />
             </div>
             <div class="calc2-field">
-              <label>Weight (kg)</label> <input type="number" id="c2Weight" placeholder="80" min="30" max="300" />
+              <label>Gewicht (kg)</label> <input type="number" id="c2Weight" placeholder="80" min="30" max="300" />
             </div>
             <div class="calc2-field">
-              <label>Height (cm)</label> <input type="number" id="c2Height" placeholder="175" min="100" max="250" />
+              <label>Größe (cm)</label> <input type="number" id="c2Height" placeholder="175" min="100" max="250" />
             </div>
             <div class="calc2-field">
-              <label>Body Fat % <span style="color: var(--faint); font-size: 10px">(optional)</span></label>
-              <input type="number" id="c2BF" placeholder="e.g. 18" min="3" max="60" />
+              <label>Körperfett % <span style="color: var(--faint); font-size: 10px">(optional)</span></label>
+              <input type="number" id="c2BF" placeholder="z. B. 18" min="3" max="60" />
             </div>
           </div>
         </div>
         <div class="calc2-section">
-          <div class="calc2-section-title">Activity Level</div>
+          <div class="calc2-section-title">Aktivität</div>
           <div class="activity-options">
             <div class="activity-opt" data-factor="1.2" onclick="setActivity(this)">
               <div class="ao-dot"></div>
-              <span class="ao-label">Sedentary</span> <span class="ao-sub">Desk job, no exercise</span>
+              <span class="ao-label">Kaum aktiv</span> <span class="ao-sub">Bürojob, kein Training</span>
             </div>
             <div class="activity-opt active" data-factor="1.375" onclick="setActivity(this)">
               <div class="ao-dot"></div>
-              <span class="ao-label">Lightly Active</span> <span class="ao-sub">1–3 workouts/week</span>
+              <span class="ao-label">Leicht aktiv</span> <span class="ao-sub">1–3 Trainings pro Woche</span>
             </div>
             <div class="activity-opt" data-factor="1.55" onclick="setActivity(this)">
               <div class="ao-dot"></div>
-              <span class="ao-label">Moderately Active</span> <span class="ao-sub">3–5 workouts/week</span>
+              <span class="ao-label">Mäßig aktiv</span> <span class="ao-sub">3–5 Trainings pro Woche</span>
             </div>
             <div class="activity-opt" data-factor="1.725" onclick="setActivity(this)">
               <div class="ao-dot"></div>
-              <span class="ao-label">Very Active</span> <span class="ao-sub">6–7 workouts/week</span>
+              <span class="ao-label">Sehr aktiv</span> <span class="ao-sub">6–7 Trainings pro Woche</span>
             </div>
             <div class="activity-opt" data-factor="1.9" onclick="setActivity(this)">
               <div class="ao-dot"></div>
-              <span class="ao-label">Athlete</span> <span class="ao-sub">2× daily or physical job</span>
+              <span class="ao-label">Athlet</span> <span class="ao-sub">2× täglich oder körperlicher Job</span>
             </div>
           </div>
         </div>
         <div class="calc2-error" id="calc2Error" role="alert" style="display: none"></div>
-        <button class="calc2-btn" onclick="runCalc()">Calculate My Plan →</button>
+        <button class="calc2-btn" onclick="runCalc()">Meinen Plan berechnen →</button>
         <div class="calc2-results" id="calc2Results">
           <div class="results-goal-label" id="resultsGoalLabel"></div>
           <div class="result-hero">
             <div class="result-box rb-tdee">
-              <span class="result-val" id="rTDEE">—</span> <span class="result-unit">kcal/day</span>
-              <span class="result-lbl">Maintenance</span>
+              <span class="result-val" id="rTDEE">—</span> <span class="result-unit">kcal/Tag</span>
+              <span class="result-lbl">Erhaltung</span>
             </div>
             <div class="result-box rb-kcal">
-              <span class="result-val" id="rTarget">—</span> <span class="result-unit">kcal/day</span>
-              <span class="result-lbl">Your Target</span>
+              <span class="result-val" id="rTarget">—</span> <span class="result-unit">kcal/Tag</span>
+              <span class="result-lbl">Dein Ziel</span>
             </div>
             <div class="result-box rb-prot">
-              <span class="result-val" id="rProtein">—</span> <span class="result-unit">g/day</span>
+              <span class="result-val" id="rProtein">—</span> <span class="result-unit">g/Tag</span>
               <span class="result-lbl">Protein</span>
             </div>
           </div>
@@ -468,28 +468,28 @@
             </div>
             <div class="result-box rb-fat">
               <span class="result-val" id="rFatG">—</span>
-              <span class="result-unit">g · <span id="rFatKcal">—</span> kcal</span> <span class="result-lbl">Fat</span>
+              <span class="result-unit">g · <span id="rFatKcal">—</span> kcal</span> <span class="result-lbl">Fett</span>
             </div>
           </div>
           <div class="result-section">
-            <div class="result-section-title">Your Plan Breakdown</div>
+            <div class="result-section-title">Dein Plan im Detail</div>
             <div class="result-row">
-              <span class="rr-label">BMR (base metabolic rate)</span><span class="rr-val" id="rBMR">—</span>
+              <span class="rr-label">Grundumsatz (BMR)</span><span class="rr-val" id="rBMR">—</span>
             </div>
             <div class="result-row">
-              <span class="rr-label">TDEE (maintenance)</span><span class="rr-val" id="rTDEE2">—</span>
+              <span class="rr-label">Gesamtumsatz (TDEE, Erhaltung)</span><span class="rr-val" id="rTDEE2">—</span>
             </div>
             <div class="result-row">
-              <span class="rr-label">Calorie adjustment</span><span class="rr-val" id="rAdjust">—</span>
+              <span class="rr-label">Anpassung</span><span class="rr-val" id="rAdjust">—</span>
             </div>
             <div class="result-row">
-              <span class="rr-label">Target calories</span><span class="rr-val orange" id="rTarget2">—</span>
+              <span class="rr-label">Zielkalorien</span><span class="rr-val orange" id="rTarget2">—</span>
             </div>
             <div class="result-row">
-              <span class="rr-label">Estimated weekly change</span><span class="rr-val" id="rWeekly">—</span>
+              <span class="rr-label">Rechnerische Änderung pro Woche</span><span class="rr-val" id="rWeekly">—</span>
             </div>
             <div class="result-row">
-              <span class="rr-label">Protein target</span><span class="rr-val green" id="rProtDetail">—</span>
+              <span class="rr-label">Protein-Ziel</span><span class="rr-val green" id="rProtDetail">—</span>
             </div>
           </div>
           <div class="calc2-note" id="calc2Tip"></div>
@@ -499,72 +499,72 @@
               class="formula-accordion-header"
               onclick="document.getElementById('formulaAccordion').classList.toggle('open')"
             >
-              <span class="formula-accordion-title">🧮 How is this calculated?</span>
+              <span class="formula-accordion-title">🧮 Wie wird das berechnet?</span>
               <span class="formula-accordion-arrow">▼</span>
             </div>
             <div class="formula-accordion-body">
               <div class="formula-block">
-                <div class="formula-block-title">Step 1 — BMR (Base Metabolic Rate)</div>
+                <div class="formula-block-title">Schritt 1: Grundumsatz (BMR)</div>
                 <div class="formula-line">
-                  Your BMR is how many calories your body burns at complete rest — just to keep you alive.
+                  Der Grundumsatz ist, was dein Körper in völliger Ruhe verbrennt, nur um dich am Leben zu halten.
                 </div>
                 <div class="formula-line" style="margin-top: 6px">
-                  <em>If body fat % is provided → Katch-McArdle (more accurate):</em>
+                  <em>Mit Körperfett-Angabe → Katch-McArdle (genauer):</em>
                 </div>
-                <div class="formula-line"><code>LBM = weight × (1 − BF% ÷ 100)</code></div>
-                <div class="formula-line"><code>BMR = 370 + 21.6 × LBM</code></div>
-                <div class="formula-line" style="margin-top: 6px"><em>Otherwise → Mifflin-St Jeor:</em></div>
-                <div class="formula-line"><code>Male: BMR = 10×weight + 6.25×height − 5×age + 5</code></div>
-                <div class="formula-line"><code>Female: BMR = 10×weight + 6.25×height − 5×age − 161</code></div>
+                <div class="formula-line"><code>Magermasse = Gewicht × (1 − KF% ÷ 100)</code></div>
+                <div class="formula-line"><code>BMR = 370 + 21,6 × Magermasse</code></div>
+                <div class="formula-line" style="margin-top: 6px"><em>Sonst → Mifflin-St Jeor:</em></div>
+                <div class="formula-line"><code>Mann: BMR = 10×Gewicht + 6,25×Größe − 5×Alter + 5</code></div>
+                <div class="formula-line"><code>Frau: BMR = 10×Gewicht + 6,25×Größe − 5×Alter − 161</code></div>
               </div>
               <div class="formula-block">
-                <div class="formula-block-title">Step 2 — TDEE (Total Daily Energy Expenditure)</div>
-                <div class="formula-line">Multiply BMR by your activity factor to get your maintenance calories.</div>
-                <div class="formula-line" style="margin-top: 6px"><code>TDEE = BMR × activity factor</code></div>
+                <div class="formula-block-title">Schritt 2: Gesamtumsatz (TDEE)</div>
+                <div class="formula-line">Grundumsatz mal Aktivitätsfaktor ergibt deine Erhaltungskalorien.</div>
+                <div class="formula-line" style="margin-top: 6px"><code>TDEE = BMR × Aktivitätsfaktor</code></div>
                 <div class="formula-line" style="margin-top: 6px">
-                  Activity factors:
-                  <em>Sedentary 1.2 · Light 1.375 · Moderate 1.55 · Very Active 1.725 · Athlete 1.9</em>
-                </div>
-              </div>
-              <div class="formula-block">
-                <div class="formula-block-title">Step 3 — Calorie Target</div>
-                <div class="formula-line">
-                  <em>Fat Loss:</em> <code>Target = TDEE − 20% (max 700 kcal deficit)</code>
-                </div>
-                <div class="formula-line">
-                  A 20% deficit is aggressive enough to lose fat but safe enough to preserve muscle.
-                </div>
-                <div class="formula-line" style="margin-top: 6px">
-                  <em>Muscle Gain:</em> <code>Target = TDEE + 12%</code>
-                </div>
-                <div class="formula-line">
-                  A 12% lean surplus minimizes fat gain while giving your muscles enough fuel to grow.
+                  Aktivitätsfaktoren:
+                  <em>Kaum aktiv 1,2 · Leicht 1,375 · Mäßig 1,55 · Sehr aktiv 1,725 · Athlet 1,9</em>
                 </div>
               </div>
               <div class="formula-block">
-                <div class="formula-block-title">Step 4 — Macros</div>
+                <div class="formula-block-title">Schritt 3: Zielkalorien</div>
+                <div class="formula-line">
+                  <em>Abnehmen:</em> <code>Ziel = TDEE − 20 % (höchstens 700 kcal Defizit)</code>
+                </div>
+                <div class="formula-line">
+                  20 % Defizit sind genug, um Fett zu verlieren, aber moderat genug, um Muskeln zu halten.
+                </div>
+                <div class="formula-line" style="margin-top: 6px">
+                  <em>Muskelaufbau:</em> <code>Ziel = TDEE + 12 %</code>
+                </div>
+                <div class="formula-line">
+                  12 % Überschuss geben den Muskeln genug Energie, ohne unnötig Fett aufzubauen.
+                </div>
+              </div>
+              <div class="formula-block">
+                <div class="formula-block-title">Schritt 4: Makros</div>
                 <div class="formula-line">
                   <em>Protein:</em>
-                  <code>Fat Loss: 2.0g × bodyweight (kg)  |  Muscle Gain: 1.8g × bodyweight (kg)</code>
+                  <code>Abnehmen: 2,0 g × Körpergewicht (kg)  |  Muskelaufbau: 1,8 g × Körpergewicht (kg)</code>
                 </div>
                 <div class="formula-line">
-                  Higher protein during a deficit protects muscle. During a bulk, slightly less is needed.
+                  Im Defizit schützt mehr Protein die Muskeln. Im Aufbau reicht etwas weniger.
                 </div>
                 <div class="formula-line" style="margin-top: 6px">
-                  <em>Fat:</em> <code>25% of target calories ÷ 9 = grams</code>
+                  <em>Fett:</em> <code>25 % der Zielkalorien ÷ 9 = Gramm</code>
                 </div>
                 <div class="formula-line">
-                  <em>Carbs:</em> <code>(Target kcal − protein kcal − fat kcal) ÷ 4 = grams</code>
+                  <em>Carbs:</em> <code>(Ziel-kcal − Protein-kcal − Fett-kcal) ÷ 4 = Gramm</code>
                 </div>
                 <div class="formula-line" style="margin-top: 6px">
-                  Protein = 4 kcal/g  ·  Carbs = 4 kcal/g  ·  Fat = 9 kcal/g
+                  Protein = 4 kcal/g  ·  Carbs = 4 kcal/g  ·  Fett = 9 kcal/g
                 </div>
               </div>
               <div class="formula-block">
-                <div class="formula-block-title">Step 5 — Weekly Change</div>
-                <div class="formula-line"><code>Weekly Δ = (daily adjustment × 7) ÷ 7700</code></div>
+                <div class="formula-block-title">Schritt 5: Änderung pro Woche</div>
+                <div class="formula-line"><code>Δ pro Woche = (Anpassung pro Tag × 7) ÷ 7700</code></div>
                 <div class="formula-line">
-                  ~7700 kcal = 1 kg of body fat. This gives you an estimated weekly weight change.
+                  Ca. 7700 kcal entsprechen 1 kg Körperfett. Das ist eine grobe Schätzung, keine Garantie: Wasser, Salz und Verdauung lassen die Waage schwanken.
                 </div>
               </div>
             </div>
@@ -869,7 +869,7 @@
     </footer>
     <script src="nutrition.js?v=202611151" defer></script>
   <script src="recipes.js?v=202611171" defer></script>
-    <script src="app.js?v=202612175" defer></script>
+    <script src="app.js?v=202612176" defer></script>
     <script src="kit-engine.js?v=20261217" defer></script>
     <script src="kits.js?v=202612172" defer></script>
     <script src="kits-ui.js?v=202612173" defer></script>

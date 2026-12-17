@@ -3237,9 +3237,9 @@
         el && ((el.textContent = msg || ""), (el.style.display = msg ? "block" : "none"));
       }
       const C2_FIELDS = [
-        { id: "c2Age", label: "Age", min: 14, max: 90, unit: "years" },
-        { id: "c2Weight", label: "Weight", min: 30, max: 300, unit: "kg" },
-        { id: "c2Height", label: "Height", min: 100, max: 250, unit: "cm" },
+        { id: "c2Age", label: "Alter", min: 14, max: 90, unit: "Jahren" },
+        { id: "c2Weight", label: "Gewicht", min: 30, max: 300, unit: "kg" },
+        { id: "c2Height", label: "Größe", min: 100, max: 250, unit: "cm" },
       ];
       function _c2SaveInputs() {
         try {
@@ -3295,13 +3295,13 @@
         if (bad) {
           if (quiet) return;
           const empty = document.getElementById(bad.id).value === "";
-          _c2Error(empty ? "Please fill in age, weight and height." : `${bad.label} must be between ${bad.min} and ${bad.max} ${bad.unit}.`);
+          _c2Error(empty ? "Bitte Alter, Gewicht und Größe ausfüllen." : `${bad.label} muss zwischen ${bad.min} und ${bad.max} ${bad.unit} liegen.`);
           document.getElementById(bad.id).focus();
           return;
         }
         if (document.getElementById("c2BF").value !== "" && (isNaN(i) || i < 3 || i > 60)) {
           if (quiet) return;
-          _c2Error("Body fat must be between 3 and 60 % — or leave it empty.");
+          _c2Error("Körperfett muss zwischen 3 und 60 % liegen, oder lass das Feld leer.");
           document.getElementById("c2BF").focus();
           return;
         }
@@ -3318,11 +3318,11 @@
             ? ((o = Math.min(Math.round(0.2 * s), 700)),
               (r = s - o),
               (c = -Math.round(((7 * o) / 7700) * 10) / 10),
-              (l = `−${o} kcal (deficit)`))
+              (l = `−${o} kcal (Defizit)`))
             : ((o = Math.round(0.12 * s)),
               (r = s + o),
               (c = Math.round(((7 * o) / 7700) * 10) / 10),
-              (l = `+${o} kcal (surplus)`)));
+              (l = `+${o} kcal (Überschuss)`)));
         const d = "fat_loss" === c2Goal ? 2 : 1.8,
           m = Math.round(a * d),
           h = 4 * m,
@@ -3343,19 +3343,23 @@
           (document.getElementById("rTDEE2").textContent = s + " kcal"),
           (document.getElementById("rAdjust").textContent = l),
           (document.getElementById("rTarget2").textContent = r + " kcal"),
-          (document.getElementById("rProtDetail").textContent = `${m}g (${d}g × ${a}kg)`));
+          (document.getElementById("rProtDetail").textContent = `${m} g (${String(d).replace(".", ",")} g × ${String(a).replace(".", ",")} kg)`));
         c2Plan = { kcal: r, p: m, c: Math.max(0, k), f: u, goal: c2Goal };
         const y = "fat_loss" === c2Goal ? "−" : "+",
           b = "fat_loss" === c2Goal ? "red" : "green",
           f = document.getElementById("rWeekly");
-        ((f.textContent = `${y}${Math.abs(c)} kg/week`), (f.className = "rr-val " + b));
+        ((f.textContent = `${y}${String(Math.abs(c)).replace(".", ",")} kg/Woche`), (f.className = "rr-val " + b));
         document.getElementById("resultsGoalLabel").textContent = {
-          fat_loss: "🔥 Fat Loss Plan",
-          muscle: "💪 Muscle Gain Plan",
+          fat_loss: "🔥 Plan: Abnehmen",
+          muscle: "💪 Plan: Muskelaufbau",
         }[c2Goal];
+        // Tips in German, without promises: the weekly change is an estimate.
+        // ~40 g protein per kit ties the target to the Kits tab.
+        const kg = String(Math.abs(c)).replace(".", ","),
+          kitShare = Math.round((40 / m) * 100);
         const v = {
-          fat_loss: `<strong>Fat Loss tip:</strong> At ${r} kcal/day you're in a ${o} kcal deficit — enough to lose roughly ${Math.abs(c)} kg/week without muscle loss. Hit your ${m}g protein target every day — it's the most important number on this page. The recipes in this vault are built for exactly this: high protein, controlled calories.`,
-          muscle: `<strong>Muscle Gain tip:</strong> At ${r} kcal/day you're in a ${o} kcal surplus — a lean bulk that minimizes fat gain. Prioritize your ${m}g protein target and make sure you're training hard enough to use the extra calories for muscle. Expect roughly ${c} kg gained per week, mostly muscle.`,
+          fat_loss: `<strong>Tipp:</strong> Mit ${r} kcal am Tag liegst du ${o} kcal unter deiner Erhaltung. Rechnerisch sind das ca. ${kg} kg pro Woche, die Waage schwankt trotzdem. Am wichtigsten ist dein Protein-Ziel von ${m} g. Ein Kit mit ca. 40 g Protein deckt davon schon etwa ${kitShare} %.`,
+          muscle: `<strong>Tipp:</strong> Mit ${r} kcal am Tag liegst du ${o} kcal über deiner Erhaltung, ein sauberer Aufbau. Rechnerisch sind das ca. ${kg} kg pro Woche. Damit daraus Muskeln werden, brauchst du hartes Training und dein Protein-Ziel von ${m} g. Ein Kit mit ca. 40 g Protein deckt davon etwa ${kitShare} %.`,
         };
         ((document.getElementById("calc2Tip").innerHTML = v[c2Goal]),
           document.getElementById("calc2Results").classList.add("show"),
