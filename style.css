@@ -5992,3 +5992,73 @@
       .modal-time-split {
         margin-right: -150px; /* sits below the Share button, so it may use the full width */
       }
+
+/* ============================================================
+   KITS TAB — Meal-Prep-Kits (kits-ui.js, docs/kit-format.md)
+   ============================================================ */
+.kits-root { max-width: 1100px; margin: 0 auto; padding-bottom: 40px; }
+.kit-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 12px 0; }
+.kit-filters:empty { display: none; }
+.kit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-chip {
+  font: 500 12px "DM Sans", sans-serif; color: var(--muted); background: var(--card);
+  border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; cursor: pointer;
+}
+.kit-chip.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.kit-grid { min-height: 0; align-items: start; }
+.kit-card { display: block; color: inherit; text-decoration: none; }
+.kit-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.kit-badge {
+  font-size: 11px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 4px; padding: 3px 7px;
+}
+.kit-per { font-size: 10px; color: var(--faint); text-align: right; margin: -6px 0 8px; }
+.kit-empty { color: var(--muted); padding: 20px; }
+
+/* Detail */
+.kit-back { display: inline-block; margin: 14px 12px 0; color: var(--accent); text-decoration: none; font-size: 14px; }
+.kit-head { padding: 10px 12px 0; }
+.kit-title { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: 1px; margin: 4px 0 8px; }
+.kit-desc { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 12px; max-width: 680px; }
+.kit-calc, .kit-hacks {
+  margin: 12px; padding: 16px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.kit-calc { border-color: var(--accent); }
+.kit-calc-title, .kit-section-title {
+  font-family: "Bebas Neue", sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--accent); margin-bottom: 10px;
+}
+.kit-section-title { margin: 18px 12px 8px; }
+.kit-hacks .kit-section-title { margin: 0 0 8px; }
+.kit-calc-inputs { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 14px; }
+.kit-calc-inputs label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.kit-input-wrap, .kit-stepper { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.kit-calc-inputs input {
+  width: 96px; font: 600 18px "DM Sans", sans-serif; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+}
+.kit-stepper input { width: 64px; text-align: center; }
+.kit-stepper button {
+  width: 38px; height: 38px; font-size: 20px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+}
+.kit-calc-result { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.kit-suggest {
+  display: block; width: 100%; text-align: left; font: 13px "DM Sans", sans-serif; color: var(--accent3);
+  background: transparent; border: 1px dashed var(--accent3); border-radius: 6px; padding: 10px 12px; cursor: pointer;
+}
+.kit-tabs { display: flex; gap: 8px; margin: 16px 12px 0; }
+.kit-tab {
+  flex: 1; font: 600 15px "DM Sans", sans-serif; color: var(--muted); background: var(--card);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px; cursor: pointer;
+}
+.kit-tab.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.kit-table { width: calc(100% - 24px); margin: 0 12px; border-collapse: collapse; font-size: 14px; }
+.kit-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--faint); padding: 0 8px 6px 0; }
+.kit-table td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
+.kit-table td:nth-child(2), .kit-table td:nth-child(3), .kit-table th:nth-child(2), .kit-table th:nth-child(3) { white-space: nowrap; }
+.kit-table td:nth-child(3) { color: var(--muted); }
+.kit-steps { margin: 0 12px; padding-left: 22px; line-height: 1.6; font-size: 15px; }
+.kit-steps li { margin-bottom: 8px; }
+.kit-hacks ul { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 14px; color: var(--muted); }
+html.light .kit-card:hover { background: #fafaf7; }

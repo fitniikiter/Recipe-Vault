@@ -92,11 +92,14 @@
     <!-- Self-hosted fonts (Bebas Neue + DM Sans) — no runtime dependency on
          Google Fonts. Files live in /fonts, generated into /fonts.css. -->
     <link rel="stylesheet" href="/fonts.css" />
-    <link rel="stylesheet" href="style.css?v=202611176" />
+    <link rel="stylesheet" href="style.css?v=20261217" />
   </head>
   <body>
     <div class="nav-tabs">
-      <button class="nav-tab active" onclick="switchTab('recipes', this)">
+      <button class="nav-tab active" onclick="switchTab('kits', this)">
+        <span class="tab-icon">🧊</span><span class="tab-label">Kits</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('recipes', this)">
         <span class="tab-icon">📋</span><span class="tab-label">Recipes</span>
       </button>
       <button class="nav-tab nav-tab-pantry" onclick="switchTab('pantry', this)">
@@ -117,7 +120,22 @@
         </button>
       </div>
     </div>
-    <div class="page active" id="page-recipes">
+    <!-- Meal-Prep-Kits (docs/kit-format.md). Rendered by kits-ui.js into #kitsRoot. -->
+    <div class="page active" id="page-kits">
+      <header class="kit-header">
+        <div class="header-top" style="display: flex; align-items: flex-start; gap: 20px">
+          <div class="header-avatar-wrap">
+            <img class="header-avatar" src="avatar.jpg?v=20260904" alt="Nick" />
+          </div>
+          <div class="header-title">
+            <h1>NICK <span style="color: var(--accent)">|</span> MEAL PREP<br /><span style="color: var(--accent)">ABER FRISCH</span></h1>
+            <p>Komplette Mahlzeiten roh einfrieren, abends in 10 Minuten frisch kochen.</p>
+          </div>
+        </div>
+      </header>
+      <div id="kitsRoot" class="kits-root"></div>
+    </div>
+    <div class="page" id="page-recipes">
       <header>
         <div class="header-top" style="display: flex; align-items: flex-start; gap: 20px">
           <div class="header-avatar-wrap">
@@ -848,7 +866,10 @@
     </footer>
     <script src="nutrition.js?v=202611151" defer></script>
   <script src="recipes.js?v=202611171" defer></script>
-    <script src="app.js?v=202611176" defer></script>
+    <script src="app.js?v=20261217" defer></script>
+    <script src="kit-engine.js?v=20261217" defer></script>
+    <script src="kits.js?v=20261217" defer></script>
+    <script src="kits-ui.js?v=20261217" defer></script>
     <div class="hiw-overlay" id="hiwOverlay" onclick="event.target === this && closeHowItWorksModal()">
       <div class="hiw-modal">
         <button class="hiw-modal-close" onclick="closeHowItWorksModal()">✕</button>

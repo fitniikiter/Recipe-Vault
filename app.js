@@ -2564,17 +2564,17 @@
       }
       // Tabs live in the URL hash (#calc, #nutrition, #randomizer) so a reload,
       // the Back button and shared links all land on the right tab.
-      const TAB_IDS = ["recipes", "calc", "nutrition", "randomizer"];
-      let activeTab = "recipes";
+      const TAB_IDS = ["kits", "recipes", "calc", "nutrition", "randomizer"];
+      let activeTab = "kits";
       function tabFromHash() {
         const t = window.location.hash.replace(/^#/, "").split("/")[0];
-        return TAB_IDS.includes(t) ? t : "recipes";
+        return TAB_IDS.includes(t) ? t : "kits";
       }
       function switchTab(e, a, fromHistory) {
         a = a || document.querySelector(`.nav-tab[onclick*="'${e}'"]`);
         if (!a || !document.getElementById("page-" + e)) return;
         if (!fromHistory && e !== activeTab) {
-          try { history.pushState({ rvTab: e }, "", "recipes" === e ? window.location.pathname + window.location.search : "#" + e); } catch (err) {}
+          try { history.pushState({ rvTab: e }, "", "kits" === e ? window.location.pathname + window.location.search : "#" + e); } catch (err) {}
         }
         activeTab = e;
         (document.querySelectorAll(".nav-tab").forEach((e) => e.classList.remove("active")),
@@ -2583,7 +2583,8 @@
           document.getElementById("page-" + e).classList.add("active"),
           "pantry" === e && (renderPantry(), buildDietaryGrid()),
           "nutrition" === e && switchNutView(_nutView),
-          "randomizer" === e && renderRandomizer());
+          "randomizer" === e && renderRandomizer(),
+          "kits" === e && typeof renderKits === "function" && renderKits());
       }
 
       // The Nutrition tab holds two views (formerly separate tabs): the
@@ -4702,4 +4703,4 @@
       _c2RestoreInputs();
       syncFavButtons();
       // Open the tab named in the URL (reload, shared link) without adding a history entry.
-      tabFromHash() !== "recipes" && switchTab(tabFromHash(), null, true);
+      tabFromHash() !== "kits" && switchTab(tabFromHash(), null, true);

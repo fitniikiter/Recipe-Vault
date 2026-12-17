@@ -18,8 +18,8 @@ NO backend. NO framework. NO external code dependencies. Always free.
   rebuilds recipes.js from it (`--all` restores the full catalog).
 - kits.js — the Meal-Prep-Kits (`const KITS`), German content, amounts per kit.
   kit-engine.js — shared macro math + kit calculator (browser globals + Node).
-  tools/validate-kits.js checks them (also run by tools/check.js). Not loaded by
-  index.html yet (step 2 of docs/kit-format.md).
+  kits-ui.js — the Kits tab (grid, detail with Packen/Kochen, kit calculator).
+  tools/validate-kits.js checks the kits (also run by tools/check.js).
 - nutrition.js (~46KB) — nutrition lookup DB (NUTRITION_DB, NUTRITION_DISPLAY,
   NUTRITION_CARBS) used by the calculator / nutrition checks.
 - manifest.json + sw.js + icon-192.png + icon-512.png + og-image.png + avatar.jpg
@@ -37,12 +37,14 @@ To edit: UI/style → style.css · app logic → app.js · recipes → recipes-a
 Read only the file you need — that's the whole point of the split.
 
 ## Tabs
-Recipes · Calorie Calculator · Nutrition (compare view + ingredient database) ·
+Kits (default, no hash; a kit opens at #kits/<id>) · Recipes (#recipes, old, goes
+away in step 5) · Calorie Calculator · Nutrition (compare view + ingredient database) ·
 Randomizer. My Pantry is switched OFF (not deleted): remove the `pantry-off`
 class on `<html>` in index.html to bring it back.
 
 Saved in the visitor's browser only (localStorage): favorites, sort order,
-diet filters, calculator inputs, Randomizer target + planned day, theme.
+diet filters, calculator inputs, Randomizer target + planned day, theme,
+kit calculator inputs per kit (kitCalc:<id>), kit filters.
 
 ## Rules — ALWAYS FOLLOW
 - Always push directly to main after every change automatically

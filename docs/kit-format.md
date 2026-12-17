@@ -88,7 +88,7 @@ amount. Inputs are remembered per kit in localStorage.
 
 ## Order of work
 1. ✅ `kits.js` + `kit-engine.js` + `tools/validate-kits.js` + Ramen-Kit (2026-12-17)
-2. Kit grid + kit detail (Packen / Kochen) + kit calculator
+2. ✅ Kit grid + kit detail (Packen / Kochen) + kit calculator, `kits-ui.js` (2026-12-17)
 3. Einkaufsliste
 4. Mein Gefrierfach
 5. Remove old tabs from the root (Recipes, Nutrition, Randomizer), keep Kalorienrechner
