@@ -88,6 +88,11 @@ KITS.forEach((kit, i) => {
     });
   }
 
+  // Fiber: needed so the engine can show available carbs (EU labels).
+  [b].concat(kit.bag || [], kit.sauce || [], (kit.cookDay || []).filter((i) => i.nutKey))
+    .filter((it) => DB[it.nutKey] && DB[it.nutKey].fiber == null)
+    .forEach((it) => warn(k, `"${it.nutKey}" has no fiber value in nutrition.js, its carbs include fiber`));
+
   // Macros
   if (!errors.some((e) => e.startsWith(k + ":"))) {
     const m = kitMacros(kit, DB);

@@ -13,6 +13,9 @@
 // ============================================================
 //
 //  FIELDS (all per 100g, all optional except kcal/p/c/f/category):
+//  NOTE: c is USDA "carbohydrate by difference" = INCLUDES fiber. kit-engine.js
+//  shows available carbs (c − fiber, EU label convention), so give every kit
+//  ingredient a fiber value (tools/validate-kits.js warns if one is missing).
 //  kcal        — Energy kcal (Atwater Specific if available)
 //  p           — Protein (g)
 //  c           — Carbohydrate by difference (g)
@@ -760,7 +763,7 @@ const NUTRITION_DB = {
     unit_g: {"whole":160}, typical_g: 80, emoji: "🫑", category: "fresh",
   },
   bok_choy: {
-    kcal: 13, p: 1.5, c: 2.2, f: 0.2,
+    kcal: 13, p: 1.5, c: 2.2, f: 0.2, fiber: 1.0,
     unit_g: {"whole":200}, typical_g: 120, emoji: "🥬", category: "fresh",
   },
   broccoli: {
@@ -831,11 +834,11 @@ const NUTRITION_DB = {
     unit_g: {"tsp":3,"tbsp":9}, typical_g: 5, emoji: "🌿", category: "fresh",
   },
   garlic: {
-    kcal: 149, p: 6, c: 33, f: 0.5,
+    kcal: 149, p: 6, c: 33, f: 0.5, fiber: 2.1,
     unit_g: {"clove":5}, typical_g: 15, emoji: "🧄", category: "fresh",
   },
   ginger: {
-    kcal: 80, p: 2, c: 18, f: 1,
+    kcal: 80, p: 2, c: 18, f: 1, fiber: 2.0,
     unit_g: {"tbsp":8,"tsp":3}, typical_g: 10, emoji: "🫚", category: "fresh",
   },
   jalapeño: {
@@ -881,18 +884,18 @@ const NUTRITION_DB = {
   // Kit ingredients (added 2026-12-17 for the Meal-Prep-Kits).
   enoki: {
     // USDA SR Legacy "Mushrooms, enoki, raw"
-    kcal: 37, p: 2.66, c: 7.81, f: 0.29,
+    kcal: 37, p: 2.66, c: 7.81, f: 0.29, fiber: 2.7,
     unit_g: {"pack":150}, typical_g: 50, emoji: "🍄", category: "fresh",
   },
   udon: {
     // Pre-cooked vacuum-packed udon (no USDA entry): typical label values.
     // Check against the pack you actually buy.
-    kcal: 130, p: 3.2, c: 27, f: 0.5,
+    kcal: 130, p: 3.2, c: 27, f: 0.5, fiber: 1,
     unit_g: {"pack":200}, typical_g: 200, emoji: "🍜", category: "carbs",
   },
   tofu_fried: {
     // USDA SR Legacy "Tofu, fried" (frozen tofu puffs are close to this)
-    kcal: 271, p: 17.2, c: 10.5, f: 20.2,
+    kcal: 271, p: 17.2, c: 10.5, f: 20.2, fiber: 3.9,
     unit_g: {"g":1}, typical_g: 30, emoji: "🧈", category: "proteins",
   },
   mushroom: {
@@ -927,7 +930,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":2,"tsp":1}, typical_g: 3, emoji: "🌿", category: "fresh",
   },
   scallion: {
-    kcal: 32, p: 2, c: 7, f: 0.2,
+    kcal: 32, p: 2, c: 7, f: 0.2, fiber: 2.6,
     unit_g: {"stalk":15}, typical_g: 30, emoji: "🌱", category: "fresh",
   },
   shallot: {
@@ -1024,7 +1027,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":15,"tsp":5}, typical_g: 15, emoji: "🫙", category: "sauces",
   },
   gochujang: {
-    kcal: 190, p: 5, c: 37, f: 2,
+    kcal: 190, p: 5, c: 37, f: 2, fiber: 2,
     unit_g: {"tbsp":18,"tsp":6}, typical_g: 25, emoji: "🌶️", category: "sauces",
   },
   harissa: {
@@ -1056,7 +1059,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":15,"tsp":5}, typical_g: 15, emoji: "🫙", category: "sauces",
   },
   miso: {
-    kcal: 199, p: 12, c: 27, f: 6,
+    kcal: 199, p: 12, c: 27, f: 6, fiber: 5.4,
     unit_g: {"tbsp":18,"tsp":6}, typical_g: 20, emoji: "🫙", category: "sauces",
   },
   mustard: {
@@ -1068,7 +1071,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":18,"tsp":6}, typical_g: 25, emoji: "🫙", category: "sauces",
   },
   peanut_butter: {
-    kcal: 593, p: 25, c: 20, f: 51,
+    kcal: 593, p: 25, c: 20, f: 51, fiber: 6,
     unit_g: {"tbsp":16,"tsp":5}, typical_g: 20, emoji: "🥜", category: "sauces",
   },
   pickle_juice: {
@@ -1084,7 +1087,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":15,"tsp":5}, typical_g: 10, emoji: "🫙", category: "sauces",
   },
   rice_vinegar: {
-    kcal: 18, p: 0, c: 4, f: 0,
+    kcal: 18, p: 0, c: 4, f: 0, fiber: 0,
     unit_g: {"tbsp":15,"tsp":5}, typical_g: 15, emoji: "🫙", category: "sauces",
   },
   sake: {
@@ -1092,7 +1095,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":15,"tsp":5}, typical_g: 15, emoji: "🫙", category: "sauces",
   },
   sesame_oil: {
-    kcal: 884, p: 0, c: 0, f: 100,
+    kcal: 884, p: 0, c: 0, f: 100, fiber: 0,
     unit_g: {"tbsp":14,"tsp":4}, typical_g: 7, emoji: "🫙", category: "sauces",
   },
   shio_koji: {
@@ -1100,7 +1103,7 @@ const NUTRITION_DB = {
     unit_g: {"tbsp":18,"tsp":6}, typical_g: 20, emoji: "🫙", category: "sauces",
   },
   soy_sauce: {
-    kcal: 60, p: 8, c: 8, f: 0,
+    kcal: 60, p: 8, c: 8, f: 0, fiber: 0.8,
     unit_g: {"tbsp":15,"tsp":5}, typical_g: 30, emoji: "🫙", category: "sauces",
   },
   sriracha: {
@@ -1450,7 +1453,7 @@ const NUTRITION_DB = {
     unit_g: {"g":1,"piece":5}, typical_g: 30, emoji: "🫒", category: "staples",
   },
   honey: {
-    kcal: 304, p: 0.3, c: 82, f: 0,
+    kcal: 304, p: 0.3, c: 82, f: 0, fiber: 0.2,
     unit_g: {"tbsp":21,"tsp":7}, typical_g: 15, emoji: "🍯", category: "staples",
   },
   japanese_curry_roux: {

@@ -28,20 +28,21 @@ const KITS = [
       { name: "Frühlingszwiebeln (TK)", nutKey: "scallion", g: 10, amt: "1 Handvoll" },
     ],
     sauce: [
-      { name: "Gochujang", nutKey: "gochujang", g: 15, amt: "1 EL" },
+      { name: "Gochujang", nutKey: "gochujang", g: 15, amt: "knapp 1 EL" },
       { name: "Sojasauce", nutKey: "soy_sauce", g: 10, amt: "2 TL" },
       // Acid in the freezer: the "no acid" rule is about meat marinades
       // (texture). In a tofu/veg kit it is fine; Nick still wants to test it.
       { name: "Reisessig", nutKey: "rice_vinegar", g: 5, amt: "1 TL", acidOk: "Tofu-/Gemüse-Kit, kein Fleisch (noch einmal testen)" },
-      { name: "Honig", nutKey: "honey", g: 5, amt: "1 TL" },
+      { name: "Honig", nutKey: "honey", g: 5, amt: "knapp 1 TL" },
       { name: "Erdnussbutter", nutKey: "peanut_butter", g: 8, amt: "½ EL" },
       { name: "Miso", nutKey: "miso", g: 9, amt: "½ EL" },
       { name: "Ingwer, gerieben (TK)", nutKey: "ginger", g: 3, amt: "1 TL" },
-      { name: "Knoblauch, gerieben", nutKey: "garlic", g: 5, amt: "1 Zehe" },
+      { name: "Knoblauch, gerieben", nutKey: "garlic", g: 4, amt: "1 Zehe" },
     ],
     cookDay: [
       { name: "Wasser", amt: "350 ml", noShop: true },
-      { name: "Optional: Sesam oder Chiliöl", amt: "nach Lust" },
+      // Optional toppings still count (macro-check rule), so it has grams + nutKey.
+      { name: "Chiliöl oder Sesamöl", nutKey: "sesame_oil", g: 4, amt: "1 TL" },
     ],
     packSteps: [
       "5 Gefrierbeutel nebeneinander aufstellen, Ränder umklappen, dann bleiben sie offen stehen.",
