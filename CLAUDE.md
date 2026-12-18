@@ -16,7 +16,11 @@ NO backend. NO framework. NO external code dependencies. Always free.
 - recipes-archive.js (~600KB) — the FULL catalog (198 recipes), NOT loaded by the
   site. Source of truth for recipe content. `node tools/build-testset.js`
   rebuilds recipes.js from it (`--all` restores the full catalog).
-- kits.js — the Meal-Prep-Kits (`const KITS`), German content, amounts per kit.
+- kits.js — GENERATED Meal-Prep-Kits (`const KITS`), never edit by hand. **Source:
+  the kit files in life-os** (memory/rezepte/rezept-*.md, front matter `web: ja`,
+  data in a ```json kit block). Change the kit there, then `node tools/sync-kits.js`
+  (needs life-os checked out next to this repo). Only `web: ja` kits and only
+  whitelisted keys get copied: this repo is public, life-os is private.
   kit-engine.js — shared macro math + kit calculator (browser globals + Node).
   kits-ui.js — the Kits tab (grid, detail with Packen/Kochen, kit calculator,
   shopping list at #kits/einkaufsliste, freezer at #kits/gefrierfach).

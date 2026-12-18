@@ -15,6 +15,14 @@ Content (titles, steps, notes) is German. Code, comments and data keys are Engli
 4. **Calorie calculator stays.** The Randomizer comes back later as
    "Was koche ich heute aus meinem Gefrierfach?".
 
+## Source of the kits (2026-12-18)
+The kits live **once**, in the private life-os repo: `memory/rezepte/rezept-<name>-kit.md`,
+written by the fitniikiter-meal-kits skill. A kit goes on the site only when its YAML
+front matter has `web: ja`; the site data is the fenced ```` ```json kit ```` block in
+that file (the kit object below, amounts per kit). `node tools/sync-kits.js` turns
+those blocks into `kits.js`; `tools/check.js` fails when kits.js is stale. Keys outside
+the format are refused, so nothing private can slip into the public repo.
+
 ## Pages
 | Page | Content |
 |---|---|
@@ -96,8 +104,9 @@ amount. Inputs are remembered per kit in localStorage.
 4. ✅ Mein Gefrierfach at `#kits/gefrierfach`: "gepackt" adds a batch with date, "1 gekocht" takes from the oldest (first in, first out), best-before from freezerMonths with warnings, counter of kits cooked (2026-12-17)
 5. ✅ Old tabs removed from the nav (Recipes, Nutrition, Randomizer → /alt), Kalorienrechner kept, head/manifest/footer rebranded to German, sitemap trimmed (2026-12-17)
 
+6. ✅ Kits come from life-os: `tools/sync-kits.js`, Ramen-Kit moved there (2026-12-18)
+
 ## Next (not started)
-- Translate the Kalorienrechner to German
 - Remove the dead Recipes/Nutrition/Randomizer code + recipes.js from the root
 - New og-image.png for the kit brand
 - More kits; the Randomizer comes back as "Was koche ich heute aus meinem Gefrierfach?"

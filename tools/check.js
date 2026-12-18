@@ -8,7 +8,8 @@
 // 2. check-ingredient-coverage.js every ingredient has nutrition data
 // 3. check-recipe-macros.js       macro plausibility flags (to read, not to zero out)
 // 4. sync-nutrients.js --check    data/nutrients.csv valid, generated copies up to date
-// 5. validate-kits.js             Meal-Prep-Kits: schema, freezer rules, macros
+// 5. sync-kits.js --check       kits.js matches the kit files in life-os (skipped without life-os)
+// 6. validate-kits.js             Meal-Prep-Kits: schema, freezer rules, macros
 const { spawnSync } = require("child_process");
 const path = require("path");
 const REPO = path.join(__dirname, "..");
@@ -33,6 +34,10 @@ for (const file of ["recipes-archive.js", "recipes.js"]) {
 const ns = tool("sync-nutrients.js", "--check");
 console.log("\n── Nutrients (single source) ──\n" + ns.stdout.trimEnd());
 if (ns.status !== 0) failed = true;
+
+const ks = tool("sync-kits.js", "--check");
+console.log("\n── Kits (source: life-os) ──\n" + ks.stdout.trimEnd());
+if (ks.status !== 0) failed = true;
 
 const kv = tool("validate-kits.js");
 console.log("\n── Kits ──\n" + kv.stdout.trimEnd());
