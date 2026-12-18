@@ -12,7 +12,10 @@ for a CSS tweak, etc. Grep the anchors below.
 | `app.js` | ~236KB | ALL app logic + inline reference data. |
 | `recipes.js` | ~48KB | GENERATED 16-recipe test set: `const R` + `const RECIPE_DETAILS`. |
 | `recipes-archive.js` | ~600KB | Full 198-recipe catalog, not loaded by the site. Edit recipes here, then `node tools/build-testset.js`. |
-| `nutrition.js` | ~46KB | `NUTRITION_DB`, `NUTRITION_DISPLAY`, `NUTRITION_CARBS`. |
+| `data/nutrients.csv` | ~10KB | **Single nutrition source** (EU carbs, German names). Edit here, then `node tools/sync-nutrients.js`. |
+| `nutrients.js` | ~12KB | GENERATED from data/nutrients.csv: `const NUTRIENTS` for the kits. |
+| `kits.js` / `kit-engine.js` / `kits-ui.js` | small | Kits data · macro math + calculator · Kits tab UI. |
+| `nutrition.js` | ~46KB | OLD `NUTRITION_DB` (USDA, carbs incl. fiber), legacy code only. |
 
 ## Where is X? (grep these)
 

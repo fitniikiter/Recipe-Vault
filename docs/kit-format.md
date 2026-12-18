@@ -58,8 +58,11 @@ Content (titles, steps, notes) is German. Code, comments and data keys are Engli
 }
 ```
 Macros are **never typed in**: they are computed from `base` + `bag` + `sauce`
-(+ `cookDay` where it has a `nutKey`) via `nutrition.js`, so they always match the
-amounts. Shown as "ca., selbst gerechnet".
+(+ `cookDay` where it has a `nutKey`) via `nutrients.js`, so they always match the
+amounts. Shown as "ca., selbst gerechnet". `nutKey` = a key from
+`data/nutrients.csv`, the single nutrition source shared with the
+fitniikiter-macro-check skill (carbs without fiber, like German labels). A missing
+ingredient is added there first, then `node tools/sync-nutrients.js`.
 
 ### Validator rules (new `tools/validate-kits.js`)
 - every `nutKey` exists in NUTRITION_DB

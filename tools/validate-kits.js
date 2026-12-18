@@ -6,10 +6,11 @@
 //
 // Rules:
 //   - schema: required keys, enums, types, unique id, num runs 1..N without gaps
-//   - every nutKey exists in NUTRITION_DB (nutrition.js)
+//   - every nutKey exists in NUTRIENTS (nutrients.js, generated from the single
+//     source data/nutrients.csv by tools/sync-nutrients.js)
 //   - no acid or dairy in bag/sauce (brand rule "keine Säure mit einfrieren"):
 //     those belong in cookDay. A tested exception sets acidOk: "<reason>".
-//   - carbMode "fresh" → no carb (category "carbs") in the bag
+//   - carbMode "fresh" → no carb (cat "carbs") in the bag
 //   - warning when a kit has less than ~35 g protein (target ~40 g)
 const fs = require("fs");
 const path = require("path");
@@ -19,7 +20,7 @@ const { kitMacros, PROTEIN_TARGET } = require(path.join(REPO, "kit-engine.js"));
 
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(REPO, "nutrition.js"), "utf8") + ";this.DB=NUTRITION_DB;", ctx);
+vm.runInContext(fs.readFileSync(path.join(REPO, "nutrients.js"), "utf8") + ";this.DB=NUTRIENTS;", ctx);
 vm.runInContext(fs.readFileSync(path.join(REPO, "kits.js"), "utf8") + ";this.KITS=KITS;", ctx);
 const DB = ctx.DB, KITS = ctx.KITS;
 
@@ -30,8 +31,8 @@ const THAW = ["frozen", "fridge"];
 const KIT_KEYS = ["id", "num", "title", "desc", "protein", "method", "carbMode", "packTime", "cookTime", "thaw",
   "freezerMonths", "costPerKit", "defaultKits", "base", "bag", "sauce", "cookDay", "packSteps", "cookSteps", "hacks", "image", "video"];
 const ITEM_KEYS = ["name", "nutKey", "g", "amt", "acidOk", "noShop"]; // noShop: leave off the shopping list (e.g. water)
-// nutKeys that count as acid; dairy is detected by category.
-const ACIDS = new Set(["lemon", "lime", "rice_vinegar", "apple_cider_vinegar", "red_wine_vinegar", "white_vinegar", "balsamic", "vinegar"]);
+// nutKeys that count as acid; dairy is detected by cat. Add new acids here.
+const ACIDS = new Set(["lemon-juice", "rice-vinegar"]);
 
 const errors = [], warnings = [];
 const err = (k, m) => errors.push(`${k}: ${m}`);
@@ -62,7 +63,7 @@ KITS.forEach((kit, i) => {
   // Base protein
   const b = kit.base || {};
   if (!str(b.name) || !DB[b.nutKey] || !num(b.gPerKit)) err(k, "base needs name, a known nutKey and gPerKit");
-  else if (DB[b.nutKey].category !== "proteins" && DB[b.nutKey].category !== "dairy") warn(k, `base "${b.nutKey}" is not in category proteins`);
+  else if (DB[b.nutKey].cat !== "proteins" && DB[b.nutKey].cat !== "dairy") warn(k, `base "${b.nutKey}" is not in cat proteins`);
 
   // Items
   for (const list of ["bag", "sauce", "cookDay"]) {
@@ -81,17 +82,12 @@ KITS.forEach((kit, i) => {
       }
       if (list === "cookDay") return;
       const n = DB[it.nutKey];
-      const frozenBad = ACIDS.has(it.nutKey) || (n && n.category === "dairy");
+      const frozenBad = ACIDS.has(it.nutKey) || (n && n.cat === "dairy");
       if (frozenBad && !str(it.acidOk)) err(k, `${where}: acid/dairy must not be frozen, move it to cookDay (or set acidOk: "<reason>")`);
       if (it.acidOk !== undefined && !frozenBad) warn(k, `${where}: acidOk set but item is not acid/dairy`);
-      if (list === "bag" && kit.carbMode === "fresh" && n && n.category === "carbs") err(k, `${where}: carbMode is "fresh", the carb must not be in the bag`);
+      if (list === "bag" && kit.carbMode === "fresh" && n && n.cat === "carbs") err(k, `${where}: carbMode is "fresh", the carb must not be in the bag`);
     });
   }
-
-  // Fiber: needed so the engine can show available carbs (EU labels).
-  [b].concat(kit.bag || [], kit.sauce || [], (kit.cookDay || []).filter((i) => i.nutKey))
-    .filter((it) => DB[it.nutKey] && DB[it.nutKey].fiber == null)
-    .forEach((it) => warn(k, `"${it.nutKey}" has no fiber value in nutrition.js, its carbs include fiber`));
 
   // Macros
   if (!errors.some((e) => e.startsWith(k + ":"))) {

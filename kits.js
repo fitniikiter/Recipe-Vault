@@ -2,7 +2,8 @@
 //  kits.js — FIT NIIKITER Meal-Prep-Kits (loaded by the site).
 //  Format and rules: docs/kit-format.md · checked by tools/validate-kits.js
 //  Content in German, keys in English. Amounts are PER KIT (one bag).
-//  No macros in here: kit-engine.js computes them from grams + nutrition.js.
+//  No macros in here: kit-engine.js computes them from grams + nutrients.js.
+//  nutKey = a key from data/nutrients.csv (the single nutrition source).
 // ============================================================
 const KITS = [
   {
@@ -22,19 +23,19 @@ const KITS = [
     base: { name: "Tofu natur", nutKey: "tofu", gPerKit: 150 },
     bag: [
       { name: "Udon-Nudeln, vorgekocht", nutKey: "udon", g: 200, amt: "1 Packung (200 g)" },
-      { name: "Pak Choi", nutKey: "bok_choy", g: 80 },
+      { name: "Pak Choi", nutKey: "bok-choy", g: 80 },
       { name: "Enoki-Pilze", nutKey: "enoki", g: 50 },
-      { name: "Frittierter Tofu (TK)", nutKey: "tofu_fried", g: 30 },
+      { name: "Frittierter Tofu (TK)", nutKey: "tofu-fried", g: 30 },
       { name: "Frühlingszwiebeln (TK)", nutKey: "scallion", g: 10, amt: "1 Handvoll" },
     ],
     sauce: [
       { name: "Gochujang", nutKey: "gochujang", g: 15, amt: "knapp 1 EL" },
-      { name: "Sojasauce", nutKey: "soy_sauce", g: 10, amt: "2 TL" },
+      { name: "Sojasauce", nutKey: "soy-sauce", g: 10, amt: "2 TL" },
       // Acid in the freezer: the "no acid" rule is about meat marinades
       // (texture). In a tofu/veg kit it is fine; Nick still wants to test it.
-      { name: "Reisessig", nutKey: "rice_vinegar", g: 5, amt: "1 TL", acidOk: "Tofu-/Gemüse-Kit, kein Fleisch (noch einmal testen)" },
+      { name: "Reisessig", nutKey: "rice-vinegar", g: 5, amt: "1 TL", acidOk: "Tofu-/Gemüse-Kit, kein Fleisch (noch einmal testen)" },
       { name: "Honig", nutKey: "honey", g: 5, amt: "knapp 1 TL" },
-      { name: "Erdnussbutter", nutKey: "peanut_butter", g: 8, amt: "½ EL" },
+      { name: "Erdnussbutter", nutKey: "peanut-butter", g: 8, amt: "½ EL" },
       { name: "Miso", nutKey: "miso", g: 9, amt: "½ EL" },
       { name: "Ingwer, gerieben (TK)", nutKey: "ginger", g: 3, amt: "1 TL" },
       { name: "Knoblauch, gerieben", nutKey: "garlic", g: 4, amt: "1 Zehe" },
@@ -42,7 +43,7 @@ const KITS = [
     cookDay: [
       { name: "Wasser", amt: "350 ml", noShop: true },
       // Optional toppings still count (macro-check rule), so it has grams + nutKey.
-      { name: "Chiliöl oder Sesamöl", nutKey: "sesame_oil", g: 4, amt: "1 TL" },
+      { name: "Chiliöl oder Sesamöl", nutKey: "oil", g: 4, amt: "1 TL" },
     ],
     packSteps: [
       "5 Gefrierbeutel nebeneinander aufstellen, Ränder umklappen, dann bleiben sie offen stehen.",

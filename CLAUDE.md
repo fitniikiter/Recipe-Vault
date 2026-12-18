@@ -21,8 +21,16 @@ NO backend. NO framework. NO external code dependencies. Always free.
   kits-ui.js — the Kits tab (grid, detail with Packen/Kochen, kit calculator,
   shopping list at #kits/einkaufsliste, freezer at #kits/gefrierfach).
   tools/validate-kits.js checks the kits (also run by tools/check.js).
-- nutrition.js (~46KB) — nutrition lookup DB (NUTRITION_DB, NUTRITION_DISPLAY,
-  NUTRITION_CARBS) used by the calculator / nutrition checks.
+- **data/nutrients.csv — THE single nutrition source** (per 100 g raw, EU label
+  convention: c = available carbs without fiber, fib separate; German names,
+  aliases, label_check, category). Shared with every skill: public URL
+  https://raw.githubusercontent.com/fitniikiter/recipe-vault/main/data/nutrients.csv
+  Edit ONLY this file, then run `node tools/sync-nutrients.js`: it validates and
+  regenerates nutrients.js (site, const NUTRIENTS) and the copy in
+  life-os/skills/fitniikiter-macro-check/references/nutrients.csv (when life-os is
+  checked out next to this repo). tools/check.js fails if a copy is stale.
+- nutrition.js (~46KB) — OLD USDA DB (NUTRITION_DB, carbs incl. fiber), only for
+  the hidden legacy code; goes away with the cleanup. Kits do NOT use it.
 - manifest.json + sw.js + icon-192.png + icon-512.png + og-image.png + avatar.jpg
   — PWA + social assets. /fonts + fonts.css = self-hosted fonts.
 - Per-recipe share previews: /r/<id>/index.html stubs + /og/<id>.png images.
@@ -38,8 +46,8 @@ To edit: UI/style → style.css · app logic → app.js · recipes → recipes-a
 Read only the file you need — that's the whole point of the split.
 
 ## Tabs
-Kits (default, no hash; a kit opens at #kits/<id>) · Calorie Calculator (#calc,
-still English, to translate). Recipes, Nutrition and Randomizer were removed from
+Kits (default, no hash; a kit opens at #kits/<id>) · Kalorienrechner (#calc,
+German since 2026-12-17). Recipes, Nutrition and Randomizer were removed from
 the nav in step 5 (2026-12-17): they live in /alt. An inline script in the <head>
 of index.html sends ?recipe= links (incl. the /r/<id> stubs) and #recipes /
 #nutrition / #randomizer to /alt. Their pages + code are still in index.html /
@@ -52,7 +60,9 @@ kit calculator inputs per kit (kitCalc:<id>), kit filters, shopping list
 (kitList, kitListChecked), freezer stock (kitFreezer) and kits cooked (kitCooked).
 
 ## Rules — ALWAYS FOLLOW
-- Always push directly to main after every change automatically
+- Website agent rule (life-os agenten/agent-website.md): every push to main is live,
+  so show Nick the change first and push after his yes. Only obvious small fixes
+  (typos, broken links) go straight to main. Run `node tools/check.js` before every push.
 - All code comments in English
 - All recipe content in German (titles, descriptions, ingredients, steps, hacks, notes).
   Brand names stay as they are. Code, comments and data keys stay English.

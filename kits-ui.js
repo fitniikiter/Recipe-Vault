@@ -127,7 +127,7 @@
       ${navBars()}
       <div class="kit-filters">${chipGroup("protein", PROTEIN_LABEL)}${chipGroup("method", METHOD_LABEL)}</div>
       <div class="grid kit-grid">${list.map((k) => {
-        const m = kitMacros(k, NUTRITION_DB);
+        const m = kitMacros(k, NUTRIENTS);
         return `<div class="card kit-card">
           <div class="card-top">
             <div class="card-num">#${String(k.num).padStart(3, "0")}</div>
@@ -209,7 +209,7 @@
       const t = Math.max(1, +total.value || 0);
       const n = Math.min(30, Math.max(1, Math.round(+count.value || 1)));
       store.set("kitCalc:" + kit.id, { total: t, kits: n });
-      const r = kitCalc(kit, NUTRITION_DB, t, n);
+      const r = kitCalc(kit, NUTRIENTS, t, n);
       const sug = r.suggestedKits && r.suggestedKits !== n
         ? `<button type="button" class="kit-suggest" data-kits="${r.suggestedKits}">Für ~${PROTEIN_TARGET} g Protein pro Kit reichen deine ${fmtG(t)} für <b>${r.suggestedKits} Kits</b>, übernehmen</button>`
         : "";
@@ -283,11 +283,11 @@
     for (const id of shopList) {
       const kit = kitById(id);
       const s = calcState(kit);
-      const r = kitCalc(kit, NUTRITION_DB, s.total, s.kits);
+      const r = kitCalc(kit, NUTRIENTS, s.total, s.kits);
       kits.push({ kit, r });
       kitItems(kit, r.baseGPerKit).forEach((it) => {
         const key = it.nutKey;
-        const row = rows[key] || (rows[key] = { key, name: it.name, g: 0, cat: (NUTRITION_DB[key] || {}).category || "staples" });
+        const row = rows[key] || (rows[key] = { key, name: it.name, g: 0, cat: (NUTRIENTS[key] || {}).cat || "staples" });
         row.g += it.g * r.kits;
       });
       // Same item in several kits (e.g. "Sesam") → one line with the kit count.
@@ -362,7 +362,7 @@
       </div>
       ${ids.map((id) => {
         const kit = kitById(id);
-        const m = kitMacros(kit, NUTRITION_DB, calcState(kit).total / calcState(kit).kits);
+        const m = kitMacros(kit, NUTRIENTS, calcState(kit).total / calcState(kit).kits);
         return `<section class="kit-calc kit-freezer-kit">
           <div class="kit-freezer-top">
             <a class="kit-freezer-title" href="#kits/${id}">${esc(kit.title)}</a>

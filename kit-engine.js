@@ -5,7 +5,8 @@
 //  always come from the same code. Format: docs/kit-format.md.
 //
 //  Macros are never typed into kits.js: they are computed here from
-//  the ingredient grams and NUTRITION_DB (nutrition.js, per 100 g).
+//  the ingredient grams and NUTRIENTS (nutrients.js, generated from the
+//  single source data/nutrients.csv, per 100 g raw).
 // ============================================================
 (function (root) {
   "use strict";
@@ -21,19 +22,19 @@
 
   // Macros (kcal, p, c, f) of one kit. `baseG` overrides the base protein's
   // grams per kit (the calculator's job); everything else stays per kit.
-  // Carbs are AVAILABLE carbs like on German/EU labels: NUTRITION_DB's c is
-  // USDA "by difference" and includes fiber, so fiber is subtracted here.
+  // Carbs are AVAILABLE carbs like on German/EU labels: in NUTRIENTS, c is
+  // already without fiber (fib is listed separately).
   function kitMacros(kit, db, baseG) {
     const sum = { kcal: 0, p: 0, c: 0, f: 0, fib: 0 };
     for (const it of kitItems(kit, baseG)) {
       const n = db[it.nutKey];
       if (!n) throw new Error(`kit "${kit.id}": unknown nutKey "${it.nutKey}" (${it.name})`);
-      const fib = n.fiber || 0, x = it.g / 100;
+      const x = it.g / 100;
       sum.kcal += (n.kcal || 0) * x;
       sum.p += (n.p || 0) * x;
-      sum.c += Math.max(0, (n.c || 0) - fib) * x;
+      sum.c += (n.c || 0) * x;
       sum.f += (n.f || 0) * x;
-      sum.fib += fib * x;
+      sum.fib += (n.fib || 0) * x;
     }
     return sum;
   }
