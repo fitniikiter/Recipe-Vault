@@ -109,4 +109,4 @@ amount. Inputs are remembered per kit in localStorage.
 ## Next (not started)
 - Remove the dead Recipes/Nutrition/Randomizer code + recipes.js from the root
 - New og-image.png for the kit brand
-- More kits; the Randomizer comes back as "Was koche ich heute aus meinem Gefrierfach?"
+- More kits (live: Ramen, Butter Chicken, Soja-Knoblauch-Hähnchen); the Randomizer comes back as "Was koche ich heute aus meinem Gefrierfach?"

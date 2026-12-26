@@ -137,5 +137,312 @@ const KITS = [
     ],
     "image": "",
     "video": ""
+  },
+  {
+    "id": "butter-chicken",
+    "num": 2,
+    "title": "Butter Chicken",
+    "desc": "Hähnchen roh mariniert, die Soße schon fertig gekocht, beides flach im Gefrierfach. Am Abend anbraten, Soße rein, Skyr unterrühren. Schmeckt wie vom Inder, kostet ein Viertel.",
+    "protein": "chicken",
+    "method": "pan",
+    "carbMode": "fresh",
+    "packTime": 60,
+    "cookTime": 15,
+    "thaw": "fridge",
+    "freezerMonths": 3,
+    "costPerKit": 2.5,
+    "defaultKits": 10,
+    "base": {
+      "name": "Hähnchenschenkel ohne Haut und Knochen",
+      "nutKey": "chicken-thigh",
+      "gPerKit": 150
+    },
+    "bag": [
+      {
+        "name": "Öl",
+        "nutKey": "oil",
+        "g": 2.5,
+        "amt": "½ TL"
+      },
+      {
+        "name": "Knoblauch",
+        "nutKey": "garlic",
+        "g": 3,
+        "amt": "1 Zehe"
+      },
+      {
+        "name": "Ingwer",
+        "nutKey": "ginger",
+        "g": 3,
+        "amt": "1 daumennagelgroßes Stück"
+      },
+      {
+        "name": "Garam Masala",
+        "nutKey": "garam-masala",
+        "g": 0.8,
+        "amt": "knapp ½ TL"
+      },
+      {
+        "name": "Paprika edelsüß",
+        "nutKey": "paprika-powder",
+        "g": 0.7,
+        "amt": "⅓ TL"
+      },
+      {
+        "name": "Kreuzkümmel",
+        "nutKey": "cumin",
+        "g": 0.4,
+        "amt": "1 Prise"
+      },
+      {
+        "name": "Kurkuma",
+        "nutKey": "turmeric",
+        "g": 0.3,
+        "amt": "1 Prise"
+      },
+      {
+        "name": "Salz",
+        "nutKey": "salt",
+        "g": 1.8,
+        "amt": "⅓ TL"
+      }
+    ],
+    "sauce": [
+      {
+        "name": "Zwiebeln",
+        "nutKey": "onion",
+        "g": 60,
+        "amt": "½ Zwiebel"
+      },
+      {
+        "name": "Öl",
+        "nutKey": "oil",
+        "g": 2.5,
+        "amt": "½ TL"
+      },
+      {
+        "name": "Knoblauch",
+        "nutKey": "garlic",
+        "g": 3,
+        "amt": "1 Zehe"
+      },
+      {
+        "name": "Ingwer",
+        "nutKey": "ginger",
+        "g": 3
+      },
+      {
+        "name": "Tomatenmark",
+        "nutKey": "tomato-paste",
+        "g": 10,
+        "amt": "1 TL"
+      },
+      {
+        "name": "Passata",
+        "nutKey": "passata",
+        "g": 150
+      },
+      {
+        "name": "Honig",
+        "nutKey": "honey",
+        "g": 2.5,
+        "amt": "½ TL"
+      },
+      {
+        "name": "Garam Masala",
+        "nutKey": "garam-masala",
+        "g": 0.8,
+        "amt": "knapp ½ TL"
+      },
+      {
+        "name": "Chili mild",
+        "nutKey": "chili-powder",
+        "g": 0.5,
+        "amt": "1 Prise"
+      },
+      {
+        "name": "Salz",
+        "nutKey": "salt",
+        "g": 1,
+        "amt": "1 Prise"
+      }
+    ],
+    "cookDay": [
+      {
+        "name": "Reis (Basmati), roh",
+        "nutKey": "rice-dry",
+        "g": 50
+      },
+      {
+        "name": "Wasser für den Reis",
+        "amt": "100 ml",
+        "noShop": true
+      },
+      {
+        "name": "Skyr natur",
+        "nutKey": "skyr",
+        "g": 75
+      },
+      {
+        "name": "Butter",
+        "nutKey": "butter",
+        "g": 5,
+        "amt": "1 TL"
+      },
+      {
+        "name": "Zitronensaft",
+        "nutKey": "lemon-juice",
+        "g": 8,
+        "amt": "¼ Zitrone"
+      },
+      {
+        "name": "Koriander",
+        "nutKey": "cilantro",
+        "g": 2.5,
+        "amt": "ein paar Blätter"
+      }
+    ],
+    "packSteps": [
+      "Hähnchen in 4 cm große Stücke schneiden. Mit Öl, Knoblauch, Ingwer, Gewürzen und Salz in einer Schüssel gut verkneten.",
+      "Auf die Beutel verteilen (pro Kit die Menge aus der Tabelle), flach drücken, Luft raus.",
+      "Für die Soße die Zwiebeln würfeln und im Öl bei mittlerer Hitze 8 Min goldbraun braten.",
+      "Knoblauch, Ingwer und Gewürze dazu, 1 Min rösten, bis es duftet. Tomatenmark dazu und 2 Min mitbraten, bis es ziegelrot ist.",
+      "Passata und Honig dazu, 20 Min offen köcheln, bis die Soße dick ist. Mit dem Stabmixer glatt pürieren, salzen.",
+      "Flach in einer Schale abkühlen lassen (höchstens 1 Stunde). Dann auf eigene Soßen-Beutel verteilen.",
+      "Hähnchen-Beutel und Soßen-Beutel flach einfrieren und zusammen ablegen, z. B. mit einem Gummiband. Skyr und Zitrone kommen nicht mit rein."
+    ],
+    "cookSteps": [
+      "Morgens Hähnchen- und Soßen-Beutel in den Kühlschrank. Vergessen? 30 bis 45 Min im kalten Wasserbad, dann sofort kochen.",
+      "Basmati mit der doppelten Menge Wasser aufsetzen, 12 Min.",
+      "Pfanne stark erhitzen. Hähnchen ohne extra Öl in einer Lage anbraten, das Öl aus der Marinade reicht. 6 bis 8 Min, bis dunkle Röststellen da sind.",
+      "Soße dazu und 5 Min köcheln, bis alles durch heiß ist. Das Hähnchen muss innen 75 °C haben.",
+      "Herd aus, 1 Min warten. Skyr erst mit 2 EL heißer Soße glatt rühren, dann einrühren. Butter und Zitronensaft dazu.",
+      "Mit Koriander und dem Reis servieren."
+    ],
+    "hacks": [
+      "Skyr flockt, wenn er kocht. Darum Herd aus und vorher mit etwas heißer Soße glatt rühren.",
+      "Optional 1 EL Kasuri Methi (getrocknete Bockshornkleeblätter) zwischen den Händen zerreiben und am Ende rein. Gibt den Restaurant-Geschmack.",
+      "Direkt aus dem Gefrierfach geht das Hähnchen auch, weil es in Stücken ist: dann erst 4 Min mit Deckel braten, danach offen."
+    ],
+    "image": "",
+    "video": ""
+  },
+  {
+    "id": "soja-knoblauch-haehnchen",
+    "num": 3,
+    "title": "Soja-Knoblauch-Hähnchen",
+    "desc": "Das Starter-Kit. Hähnchenstreifen in Soja-Marinade, flach eingefroren. Am Abend scharf anbraten, Zwiebel und Knoblauch aus dem Gefrierfach dazu, die Marinade wird zur Soße. 12 Minuten, eine Pfanne.",
+    "protein": "chicken",
+    "method": "pan",
+    "carbMode": "fresh",
+    "packTime": 60,
+    "cookTime": 12,
+    "thaw": "fridge",
+    "freezerMonths": 3,
+    "costPerKit": 2.8,
+    "defaultKits": 10,
+    "base": {
+      "name": "Hähnchenschenkelfilet ohne Knochen",
+      "nutKey": "chicken-thigh",
+      "gPerKit": 180
+    },
+    "bag": [
+      {
+        "name": "Sojasauce",
+        "nutKey": "soy-sauce",
+        "g": 20,
+        "amt": "20 ml"
+      },
+      {
+        "name": "Speisestärke",
+        "nutKey": "cornstarch",
+        "g": 4,
+        "amt": "1 TL"
+      },
+      {
+        "name": "Ingwer, gerieben",
+        "nutKey": "ginger",
+        "g": 5,
+        "amt": "1 TL"
+      }
+    ],
+    "sauce": [],
+    "cookDay": [
+      {
+        "name": "Reis, roh",
+        "nutKey": "rice-dry",
+        "g": 65
+      },
+      {
+        "name": "Brokkoli (TK)",
+        "nutKey": "broccoli",
+        "g": 150
+      },
+      {
+        "name": "Zwiebel (Basics-Riegel)",
+        "nutKey": "onion",
+        "g": 40,
+        "amt": "1 Riegel"
+      },
+      {
+        "name": "Knoblauch (Basics-Riegel)",
+        "nutKey": "garlic",
+        "g": 3,
+        "amt": "1 Riegel"
+      },
+      {
+        "name": "Öl zum Anbraten",
+        "nutKey": "oil",
+        "g": 5,
+        "amt": "1 TL"
+      },
+      {
+        "name": "Sesamöl",
+        "nutKey": "oil",
+        "g": 2.5,
+        "amt": "ein paar Tropfen"
+      },
+      {
+        "name": "Sesam",
+        "nutKey": "sesame",
+        "g": 3,
+        "amt": "1 TL"
+      },
+      {
+        "name": "Frühlingszwiebeln (TK)",
+        "nutKey": "scallion",
+        "g": 5,
+        "amt": "1 Prise"
+      },
+      {
+        "name": "Limettensaft",
+        "nutKey": "lemon-juice",
+        "g": 5,
+        "amt": "1 Spalte"
+      }
+    ],
+    "packSteps": [
+      "Basics zuerst: Knoblauch im Zerkleinerer hacken, flach in einen Beutel, mit einem Stäbchen Rillen drücken. Zwiebeln würfeln, genauso. Beide flach einfrieren, später bricht man einen Riegel ab.",
+      "Marinade einmal im Messbecher anrühren: Sojasauce, Stärke, Ingwer und pro Kit 30 ml Wasser. Vor jedem Beutel umrühren, sonst landet die Stärke im ersten.",
+      "Hähnchen in ca. 1 cm Streifen schneiden. Tipp: 20 Min anfrieren, dann schneidet es sich doppelt so schnell.",
+      "Beutel nebeneinander aufstellen, in jeden Marinade und Hähnchen. Kein Sesamöl in den Beutel, es verbrennt beim Anbraten.",
+      "Kneten, flach drücken, Luft raus, beschriften: Abend vorher in den Kühlschrank."
+    ],
+    "cookSteps": [
+      "Abend vorher: Beutel in den Kühlschrank (höchstens 1 Tag). Vergessen? Kaltes Wasserbad 20 bis 30 Min.",
+      "Reis in den Reiskocher. Brokkoli in den Airfryer, 200 °C, 10 bis 12 Min, einmal schütteln. Oder im Topf mit 2 bis 3 cm Wasser und Deckel, 4 bis 5 Min ab Kochen.",
+      "Pfanne leer auf mittel-hoch ca. 2 Min, bis ein Wassertropfen tanzt. Öl rein.",
+      "Streifen aus dem Beutel rutschen lassen, die Marinade bleibt drin. Eine Lage, 3 Min nicht anfassen, wenden, 2 Min.",
+      "Fleisch an den Rand, mittlere Hitze. Zwiebel-Riegel 90 Sek in die Mitte, dann Knoblauch-Riegel 30 Sek.",
+      "Marinade rein, mindestens 1 Min sprudelnd kochen und den Bratsatz damit lösen. Brokkoli dazu, schwenken. Innen 75 °C.",
+      "Mit Sesamöl, Sesam, Frühlingszwiebeln und Limette fertig machen."
+    ],
+    "hacks": [
+      "Die Stärke im Beutel bindet die Marinade ab ca. 70 °C zur Soße. Zucker kommt nicht rein, der würde verbrennen.",
+      "Fleisch zuerst und allein in die Pfanne, Gemüse nie in die Bratpfanne. Lieber ein Topf mehr als graues Hähnchen.",
+      "Ein Gochujang-Würfel zur Marinade macht daraus einen Korea-Abend."
+    ],
+    "image": "",
+    "video": ""
   }
 ];
