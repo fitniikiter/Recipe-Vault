@@ -100,5 +100,19 @@ const NUTRIENTS = {
   "turmeric":{"name":"Kurkuma (gemahlen)","kcal":291,"p":9.7,"c":44.4,"f":3.3,"fib":22.7,"cat":"spices","labelCheck":false},
   "chili-powder":{"name":"Chilipulver","kcal":312,"p":13.5,"c":14.9,"f":14.3,"fib":34.8,"cat":"spices","labelCheck":false},
   "garam-masala":{"name":"Garam Masala","kcal":373,"p":14,"c":34,"f":15,"fib":23,"cat":"spices","labelCheck":true},
-  "cilantro":{"name":"Koriander (frisch)","kcal":23,"p":2.1,"c":0.9,"f":0.5,"fib":2.8,"cat":"fresh","labelCheck":false}
+  "cilantro":{"name":"Koriander (frisch)","kcal":23,"p":2.1,"c":0.9,"f":0.5,"fib":2.8,"cat":"fresh","labelCheck":false},
+  "coconut-milk":{"name":"Kokosmilch (Dose)","kcal":189,"p":2,"c":3.1,"f":18.7,"fib":0,"cat":"sauces","labelCheck":true},
+  "coconut-milk-light":{"name":"Kokosmilch fettreduziert (Dose)","kcal":117,"p":0.9,"c":1,"f":12,"fib":0,"cat":"sauces","labelCheck":true},
+  "soy-chunks-dry":{"name":"Soja-Schnetzel (trocken)","kcal":354,"p":50,"c":14,"f":7.5,"fib":15,"cat":"proteins","labelCheck":true},
+  "lentils-red-dry":{"name":"Rote Linsen (trocken)","kcal":337,"p":26,"c":49,"f":1.4,"fib":12,"cat":"staples","labelCheck":false},
+  "pesto":{"name":"Pesto alla Genovese (Glas)","kcal":517,"p":4.7,"c":6,"f":52,"fib":2.9,"cat":"sauces","labelCheck":true},
+  "pesto-rosso":{"name":"Pesto Rosso (Glas)","kcal":329,"p":3.8,"c":12,"f":29,"fib":0,"cat":"sauces","labelCheck":true},
+  "cream-lactose-free":{"name":"Schlagsahne 30% laktosefrei","kcal":293,"p":2.5,"c":3.2,"f":30,"fib":0,"cat":"dairy","labelCheck":false},
+  "creme-fraiche":{"name":"Crème fraîche 30%","kcal":292,"p":2.6,"c":3,"f":30,"fib":0,"cat":"dairy","labelCheck":false},
+  "burger-cheese":{"name":"Schmelzkäse-Scheiben Burger/Cheddar","kcal":257,"p":16,"c":10,"f":17,"fib":0,"cat":"dairy","labelCheck":true},
+  "peanut-powder":{"name":"Erdnusspulver (entölt)","kcal":393,"p":48,"c":17,"f":12,"fib":15,"cat":"staples","labelCheck":true},
+  "tahini":{"name":"Tahin (Sesammus)","kcal":654,"p":24,"c":3,"f":58,"fib":11,"cat":"sauces","labelCheck":true},
+  "salad-cream-light":{"name":"Salatcreme leicht 5% (Miracel Whip So leicht)","kcal":109,"p":1.7,"c":13.5,"f":5.2,"fib":0,"cat":"sauces","labelCheck":true},
+  "kaisergemuese":{"name":"Kaisergemüse TK (ohne Rahm)","kcal":33,"p":1.9,"c":4.6,"f":0.3,"fib":2.5,"cat":"fresh","labelCheck":true},
+  "ramen-noodles-dry":{"name":"Ramen-/Mie-Nudeln (trocken)","kcal":350,"p":11,"c":70,"f":1.5,"fib":0,"cat":"carbs","labelCheck":true}
 };
