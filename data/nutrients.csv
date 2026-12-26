@@ -91,3 +91,11 @@ scallion,Frühlingszwiebeln,scallion|scallions|spring onion|green onion|frühlin
 rice-vinegar,Reisessig,rice vinegar|reisessig,18,0,4,0,0,yes,sauces,"USDA-type value, seasoned vinegar has sugar (check label)"
 miso,Miso-Paste,miso|miso paste|miso-paste,198,12.8,20,6,5.4,yes,sauces,"USDA miso, fiber subtracted"
 ginger,Ingwer,ginger|ingwer,80,1.8,15.8,0.8,2,,fresh,"USDA ginger raw, fiber subtracted"
+sesame,Sesam,sesame|sesame seeds|sesam|sesamsamen,573,17.7,11.6,49.7,11.8,,staples,"USDA sesame seeds whole dried, fiber subtracted"
+salt,Salz,salt|salz,0,0,0,0,0,,spices,no energy
+paprika-powder,Paprika edelsüß (Pulver),paprika powder|paprikapulver|paprika edelsüß,318,14.1,19.1,12.9,34.9,,spices,"USDA paprika, fiber subtracted, kcal by EU formula (4P+4C+9F+2fib)"
+cumin,Kreuzkümmel (gemahlen),cumin|kreuzkümmel|cumin ground,428,17.8,33.7,22.3,10.5,,spices,"USDA cumin seed, fiber subtracted, kcal by EU formula"
+turmeric,Kurkuma (gemahlen),turmeric|kurkuma,291,9.7,44.4,3.3,22.7,,spices,"USDA turmeric ground, fiber subtracted, kcal by EU formula"
+chili-powder,Chilipulver,chili powder|chilipulver|chili mild|chili,312,13.5,14.9,14.3,34.8,,spices,"USDA chili powder, fiber subtracted, kcal by EU formula"
+garam-masala,Garam Masala,garam masala,373,14,34,15,23,yes,spices,"typical label value (spice blend, check label)"
+cilantro,Koriander (frisch),cilantro|coriander leaves|koriander|koriandergrün,23,2.1,0.9,0.5,2.8,,fresh,"USDA coriander leaves raw, fiber subtracted"

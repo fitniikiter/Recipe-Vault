@@ -92,5 +92,13 @@ const NUTRIENTS = {
   "scallion":{"name":"Frühlingszwiebeln","kcal":32,"p":1.8,"c":4.7,"f":0.2,"fib":2.6,"cat":"fresh","labelCheck":false},
   "rice-vinegar":{"name":"Reisessig","kcal":18,"p":0,"c":4,"f":0,"fib":0,"cat":"sauces","labelCheck":true},
   "miso":{"name":"Miso-Paste","kcal":198,"p":12.8,"c":20,"f":6,"fib":5.4,"cat":"sauces","labelCheck":true},
-  "ginger":{"name":"Ingwer","kcal":80,"p":1.8,"c":15.8,"f":0.8,"fib":2,"cat":"fresh","labelCheck":false}
+  "ginger":{"name":"Ingwer","kcal":80,"p":1.8,"c":15.8,"f":0.8,"fib":2,"cat":"fresh","labelCheck":false},
+  "sesame":{"name":"Sesam","kcal":573,"p":17.7,"c":11.6,"f":49.7,"fib":11.8,"cat":"staples","labelCheck":false},
+  "salt":{"name":"Salz","kcal":0,"p":0,"c":0,"f":0,"fib":0,"cat":"spices","labelCheck":false},
+  "paprika-powder":{"name":"Paprika edelsüß (Pulver)","kcal":318,"p":14.1,"c":19.1,"f":12.9,"fib":34.9,"cat":"spices","labelCheck":false},
+  "cumin":{"name":"Kreuzkümmel (gemahlen)","kcal":428,"p":17.8,"c":33.7,"f":22.3,"fib":10.5,"cat":"spices","labelCheck":false},
+  "turmeric":{"name":"Kurkuma (gemahlen)","kcal":291,"p":9.7,"c":44.4,"f":3.3,"fib":22.7,"cat":"spices","labelCheck":false},
+  "chili-powder":{"name":"Chilipulver","kcal":312,"p":13.5,"c":14.9,"f":14.3,"fib":34.8,"cat":"spices","labelCheck":false},
+  "garam-masala":{"name":"Garam Masala","kcal":373,"p":14,"c":34,"f":15,"fib":23,"cat":"spices","labelCheck":true},
+  "cilantro":{"name":"Koriander (frisch)","kcal":23,"p":2.1,"c":0.9,"f":0.5,"fib":2.8,"cat":"fresh","labelCheck":false}
 };

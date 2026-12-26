@@ -261,8 +261,8 @@
       body.innerHTML = `
         <div class="kit-section-title">Einkauf und Beutel</div>
         <table class="kit-table">${head}${itemRows([base].concat(kit.bag), r.kits, r.baseGPerKit)}</table>
-        <div class="kit-section-title">Soße (kommt mit in den Beutel)</div>
-        <table class="kit-table">${head}${itemRows(kit.sauce, r.kits, r.baseGPerKit)}</table>
+        ${kit.sauce.length ? `<div class="kit-section-title">Soße (wird mit eingefroren)</div>
+        <table class="kit-table">${head}${itemRows(kit.sauce, r.kits, r.baseGPerKit)}</table>` : ""}
         <div class="kit-section-title">So packst du ${r.kits} Kits</div>
         ${steps(kit.packSteps)}`;
     } else {
