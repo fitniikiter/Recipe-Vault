@@ -35,8 +35,9 @@ NO backend. NO framework. NO external code dependencies. Always free.
   checked out next to this repo). tools/check.js fails if a copy is stale.
 - nutrition.js (~46KB) — OLD USDA DB (NUTRITION_DB, carbs incl. fiber), only for
   the hidden legacy code; goes away with the cleanup. Kits do NOT use it.
-- manifest.json + sw.js + icon-192.png + icon-512.png + og-image.png + avatar.jpg
-  — PWA + social assets. /fonts + fonts.css = self-hosted fonts.
+- manifest.json + sw.js + icon-192.png + icon-512.png + og-kits.jpg + avatar.jpg
+  — PWA + social assets. og-kits.jpg = share preview of the root site; og-image.png
+  is the old one, still used by /alt. /fonts + fonts.css = self-hosted fonts.
 - Per-recipe share previews: /r/<id>/index.html stubs + /og/<id>.png images.
 - Standalone pages (not part of the SPA): fat-loss-guide.html, trainingsplan.html,
   model.html.

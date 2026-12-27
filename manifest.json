@@ -1,7 +1,7 @@
 {
   "name": "Nick | Meal Prep aber frisch",
   "short_name": "Meal Prep Kits",
-  "description": "Komplette Mahlzeiten roh einfrieren, abends in 10 Minuten frisch kochen. Meal-Prep-Kits mit Makros, Kit-Rechner, Einkaufsliste und Gefrierfach.",
+  "description": "Komplette Mahlzeiten roh einfrieren, abends in 15 Minuten frisch kochen. Meal-Prep-Kits mit Makros, Kit-Rechner, Einkaufsliste und Gefrierfach.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
