@@ -1,410 +1,359 @@
 // ============================================================
-//  kits-ui.js — the Kits tab: grid, kit detail (Packen / Kochen)
-//  and the kit calculator. Data: kits.js · math: kit-engine.js.
-//  Routing: #kits/<id> opens a kit, no hash (or #kits) shows the grid.
-//  #kits/einkaufsliste shows the shopping list, #kits/gefrierfach the freezer.
-//  Saved in localStorage: calculator inputs per kit ("kitCalc:<id>"),
-//  grid filters ("kitFilters"), kits on the shopping list ("kitList",
-//  array of ids), ticked-off list items ("kitListChecked"), the freezer
-//  ("kitFreezer": { <id>: [{ d: "YYYY-MM-DD", n }] }, one entry per packing
-//  day, oldest first) and the number of kits cooked so far ("kitCooked").
+//  kits-ui.js — kits: start page, kit page (Packen / Kochen), shopping
+//  list and freezer. Data: kits.js · math: kit-engine.js · drawings:
+//  kit-art.js · toast and menu numbers: site.js.
+//  Routes: #kits (start) · #kits/<id> · #kits/<id>/kochen ·
+//  #kits/einkaufsliste · #kits/gefrierfach
+//  localStorage (do not rename, visitors have data in it):
+//  "kitCalc:<id>" { total, kits } · "kitList" [ids] · "kitListChecked" ·
+//  "kitFreezer" { <id>: [{ d: "YYYY-MM-DD", n }] }, oldest first · "kitCooked"
 // ============================================================
 (function () {
   "use strict";
 
-  const PROTEIN_LABEL = { chicken: "🍗 Hähnchen", beef: "🥩 Rind", pork: "🐖 Schwein", turkey: "🦃 Pute", fish: "🐟 Fisch", tofu: "🧈 Tofu", eggs: "🥚 Eier", mixed: "🍽️ Gemischt" };
-  const METHOD_LABEL = { pot: "🍲 Topf", pan: "🍳 Pfanne", tray: "🔥 Blech", airfryer: "💨 Airfryer" };
-  const THAW_LABEL = { frozen: "direkt aus dem TK", fridge: "über Nacht im Kühlschrank auftauen" };
+  const PROTEIN = { chicken: "Hähnchen", beef: "Rind", pork: "Schwein", turkey: "Pute", fish: "Fisch", tofu: "Tofu", eggs: "Eier", mixed: "Gemischt" };
+  const METHOD = { pot: "ein Topf", pan: "eine Pfanne", tray: "ein Blech", airfryer: "Airfryer" };
+  const CAT_LABEL = { proteins: "Protein", fresh: "Obst und Gemüse", carbs: "Nudeln, Reis und Co.", dairy: "Kühlregal", sauces: "Soßen und Pasten", spices: "Gewürze", staples: "Vorrat" };
+  const CAT_ORDER = ["proteins", "fresh", "carbs", "dairy", "sauces", "spices", "staples"];
+  const LIST_ROUTE = "einkaufsliste", FREEZER_ROUTE = "gefrierfach";
+  const FILTER_FROM = 6; // with fewer kits a filter is only noise
 
+  const root = document.getElementById("kitsRoot");
+  const $ = (sel) => root.querySelector(sel);
+  const on = (sel, type, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, () => fn(el)));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  // 1750 → "1,75 kg", 1500 → "1,5 kg", 480 → "480 g"
-  const fmtG = (g) => (g >= 1000 ? String(+(g / 1000).toFixed(2)).replace(".", ",") + " kg" : Math.round(g) + " g");
+  // 1750 → "1,75 kg", 480 → "480 g", 2.5 → "2,5 g"
+  const num = (n, d) => n.toLocaleString("de-DE", { maximumFractionDigits: d });
+  const fmtG = (g) => (g >= 1000 ? num(g / 1000, 2) + " kg" : num(g, g < 10 ? 1 : 0) + " g");
   const fmtEuro = (v) => v.toFixed(2).replace(".", ",") + " €";
+  const kitsN = (n) => `${n} ${n === 1 ? "Kit" : "Kits"}`;
+  const thawText = (k) => (k.thaw === "frozen" ? "ohne Auftauen" : "vorher auftauen");
+  const kitById = (id) => KITS.find((k) => k.id === id);
   const store = {
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
 
-  let filters = store.get("kitFilters", { protein: "all", method: "all" });
-  let detailTab = "pack";
-  let shopList = store.get("kitList", []).filter((id) => KITS.some((k) => k.id === id));
+  // ── State ─────────────────────────────────────────────
+  let shopList = store.get("kitList", []).filter(kitById);
   let checked = store.get("kitListChecked", {});
-  const LIST_ROUTE = "einkaufsliste";
-  const FREEZER_ROUTE = "gefrierfach";
-  const CAT_LABEL = { proteins: "Protein", fresh: "Obst und Gemüse", carbs: "Nudeln, Reis und Co.", dairy: "Kühlregal", sauces: "Soßen und Pasten", spices: "Gewürze", staples: "Vorrat" };
-  const CAT_ORDER = ["proteins", "fresh", "carbs", "dairy", "sauces", "spices", "staples"];
+  let freezer = store.get("kitFreezer", {});
+  let cooked = store.get("kitCooked", 0);
+  let filter = "all";
+  const doneSteps = {}; // ticked steps, until the page is reloaded
 
   const onList = (id) => shopList.includes(id);
+  const stock = (id) => (freezer[id] || []).reduce((a, b) => a + b.n, 0);
+  const inFreezer = () => KITS.filter((k) => stock(k.id));
+  const counts = () => site.counts(shopList.length, inFreezer().reduce((a, k) => a + stock(k.id), 0));
+
   function toggleList(id) {
     shopList = onList(id) ? shopList.filter((x) => x !== id) : shopList.concat(id);
     store.set("kitList", shopList);
+    counts();
   }
-  function listButton(kit, cls) {
-    return `<button type="button" class="kit-list-btn${onList(kit.id) ? " on" : ""} ${cls || ""}" data-list="${kit.id}">${onList(kit.id) ? "✓ Auf der Einkaufsliste" : "+ Einkaufsliste"}</button>`;
+  // Runs a freezer change, saves it, redraws and offers to undo it.
+  function changeFreezer(text, change) {
+    const before = JSON.stringify([freezer, cooked]);
+    const save = () => { store.set("kitFreezer", freezer); store.set("kitCooked", cooked); counts(); render(true); };
+    change();
+    save();
+    site.toast(text, () => { [freezer, cooked] = JSON.parse(before); save(); });
   }
-  // Wires every list button inside `root`; `after` re-renders what changed.
-  function bindListButtons(root, after) {
-    root.querySelectorAll(".kit-list-btn").forEach((b) => b.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      toggleList(b.dataset.list);
-      after();
-    }));
+  function today() {
+    const t = new Date(), p = (n) => String(n).padStart(2, "0");
+    return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
   }
-  function listBar() {
-    const n = shopList.length;
-    return `<a class="kit-listbar${n ? " has" : ""}" href="#kits/${LIST_ROUTE}">🛒 Einkaufsliste${n ? ` · ${n} ${n === 1 ? "Kit" : "Kits"}` : ""} →</a>`;
-  }
-  function freezerBar() {
-    const n = freezerTotal();
-    return `<a class="kit-listbar kit-freezerbar${n ? " has" : ""}" href="#kits/${FREEZER_ROUTE}">🧊 Gefrierfach${n ? ` · ${n}` : ""} →</a>`;
-  }
-  const navBars = () => `<span class="kit-navbars">${listBar()}${freezerBar()}</span>`;
-  function refreshNavBars(root) {
-    const el = root.querySelector(".kit-navbars");
-    el && (el.outerHTML = navBars());
-  }
-
-  // ── Freezer state ─────────────────────────────────────
-  let freezer = store.get("kitFreezer", {});
-  let cooked = store.get("kitCooked", 0);
-  const saveFreezer = () => { store.set("kitFreezer", freezer); store.set("kitCooked", cooked); };
-  const today = () => new Date().toISOString().slice(0, 10);
-  const stock = (id) => (freezer[id] || []).reduce((a, b) => a + b.n, 0);
-  const freezerTotal = () => Object.keys(freezer).filter((id) => kitById(id)).reduce((a, id) => a + stock(id), 0);
-  function packKits(id, n) {
-    const list = freezer[id] || (freezer[id] = []);
-    const last = list[list.length - 1];
+  const packKits = (id, n) => changeFreezer(`${kitsN(n)} im Gefrierfach`, () => {
+    const list = freezer[id] || (freezer[id] = []), last = list[list.length - 1];
     last && last.d === today() ? (last.n += n) : list.push({ d: today(), n });
-    saveFreezer();
-  }
+  });
   // Cooking takes from the oldest packing day first (first in, first out).
-  function cookKit(id) {
+  const cookKit = (id) => changeFreezer("Guten Appetit! 1 Kit weniger im Gefrierfach", () => {
     const list = freezer[id];
     if (!list || !list.length) return;
     if (--list[0].n <= 0) list.shift();
     if (!list.length) delete freezer[id];
     cooked++;
-    saveFreezer();
-  }
+  });
   function bestBefore(kit, d) {
     const t = new Date(d + "T12:00:00");
     t.setMonth(t.getMonth() + kit.freezerMonths);
     return t;
   }
-  const fmtDate = (t) => t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-  // "ok" | "soon" (less than 14 days left) | "over"
-  function freshness(t) {
-    const days = (t - new Date()) / 864e5;
-    return days < 0 ? "over" : days < 14 ? "soon" : "ok";
-  }
+  const fmtDate = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
-  function kitById(id) { return KITS.find((k) => k.id === id); }
-  function idFromHash() {
-    const m = window.location.hash.match(/^#kits\/([a-z0-9-]+)/);
-    return m && (m[1] === LIST_ROUTE || m[1] === FREEZER_ROUTE || kitById(m[1])) ? m[1] : null;
-  }
-
-  function macroRow(m) {
-    return `<div class="macro-row">
-      <div class="macro-box kcal-box"><span class="val">${Math.round(m.kcal)}</span><span class="lbl">kcal</span></div>
-      <div class="macro-box protein-box"><span class="val">${Math.round(m.p)}g</span><span class="lbl">Protein</span></div>
-      <div class="macro-box carbs-box"><span class="val">${Math.round(m.c)}g</span><span class="lbl">Carbs</span></div>
-      <div class="macro-box fat-box"><span class="val">${Math.round(m.f)}g</span><span class="lbl">Fett</span></div>
-    </div>`;
-  }
-
-  // ── Grid ──────────────────────────────────────────────
-  function chipGroup(key, labels) {
-    const used = [...new Set(KITS.map((k) => k[key]))];
-    if (used.length < 2) return ""; // a filter with one option is noise
-    const chip = (v, label) => `<button type="button" class="kit-chip${filters[key] === v ? " active" : ""}" data-filter="${key}" data-value="${v}">${label}</button>`;
-    return `<div class="kit-chips">${chip("all", "Alle")}${used.map((v) => chip(v, labels[v] || v)).join("")}</div>`;
-  }
-
-  function renderGrid(root) {
-    const list = KITS.filter((k) => (filters.protein === "all" || k.protein === filters.protein) && (filters.method === "all" || k.method === filters.method));
-    root.innerHTML = `
-      ${navBars()}
-      <div class="kit-filters">${chipGroup("protein", PROTEIN_LABEL)}${chipGroup("method", METHOD_LABEL)}</div>
-      <div class="grid kit-grid">${list.map((k) => {
-        const m = kitMacros(k, NUTRIENTS);
-        return `<div class="card kit-card">
-          <div class="card-top">
-            <div class="card-num">#${String(k.num).padStart(3, "0")}</div>
-            <div class="card-time">🔥 ${k.cookTime} Min kochen</div>
-          </div>
-          <a class="card-title kit-card-link" href="#kits/${k.id}">${esc(k.title)}</a>
-          <div class="card-desc">${esc(k.desc)}</div>
-          <div class="kit-badges">
-            <span class="kit-badge">${PROTEIN_LABEL[k.protein]}</span>
-            <span class="kit-badge">${METHOD_LABEL[k.method]}</span>
-            <span class="kit-badge">${k.thaw === "frozen" ? "🧊 ohne Auftauen" : "🧊 vorher auftauen"}</span>
-            ${stock(k.id) ? `<span class="kit-badge kit-badge-stock">❄️ ${stock(k.id)} im Gefrierfach</span>` : ""}
-          </div>
-          ${macroRow(m)}
-          <div class="kit-per">pro Kit · ca., selbst gerechnet</div>
-          <div class="kit-card-foot">${listButton(k)}<span class="card-click-hint">Kit öffnen →</span></div>
-        </div>`;
-      }).join("") || '<p class="kit-empty">Kein Kit passt zu diesem Filter.</p>'}</div>`;
-    root.querySelectorAll(".kit-chip").forEach((b) => b.addEventListener("click", () => {
-      filters[b.dataset.filter] = b.dataset.value;
-      store.set("kitFilters", filters);
-      renderGrid(root);
-    }));
-    bindListButtons(root, () => renderGrid(root));
-  }
-
-  // ── Detail ────────────────────────────────────────────
   function calcState(kit) {
     const s = store.get("kitCalc:" + kit.id, null);
     return s && s.total > 0 && s.kits >= 1 ? s : { total: kit.base.gPerKit * kit.defaultKits, kits: kit.defaultKits };
   }
+  const calc = (kit) => { const s = calcState(kit); return kitCalc(kit, NUTRIENTS, s.total, s.kits); };
+  const clampKits = (n) => Math.min(30, Math.max(1, Math.round(n) || 1));
 
-  function renderDetail(root, kit) {
+  // ── Shared pieces ─────────────────────────────────────
+  const macros = (m) => `<dl class="macros">
+    <div><dd>${Math.round(m.kcal)}</dd><dt>kcal</dt></div>
+    <div class="p"><dd>${Math.round(m.p)} g</dd><dt>Protein</dt></div>
+    <div><dd>${Math.round(m.c)} g</dd><dt>Carbs</dt></div>
+    <div><dd>${Math.round(m.f)} g</dd><dt>Fett</dt></div></dl>`;
+  const listLabel = (id) => (onList(id) ? "✓ Auf der Einkaufsliste" : "Auf die Einkaufsliste");
+  const listBtn = (kit) => `<button type="button" class="btn ghost" data-list="${kit.id}" aria-pressed="${onList(kit.id)}">${listLabel(kit.id)}</button>`;
+  // One listener for every list button, on any page.
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-list]");
+    if (!b) return;
+    toggleList(b.dataset.list);
+    b.setAttribute("aria-pressed", onList(b.dataset.list));
+    b.textContent = listLabel(b.dataset.list);
+  });
+  const stepper = (id, n, name) => `<span class="stepper" data-kit="${id}"><button type="button" data-step="-1" aria-label="${esc(name)}: ein Kit weniger">−</button><output>${n}</output><button type="button" data-step="1" aria-label="${esc(name)}: ein Kit mehr">+</button></span>`;
+
+  // ── Start page ────────────────────────────────────────
+  function renderStart() {
+    const ready = inFreezer();
+    const chips = KITS.length < FILTER_FROM ? [] : [["all", "Alle"], ["frozen", "Ohne Auftauen"]].concat([...new Set(KITS.map((k) => k.protein))].map((p) => [p, PROTEIN[p]]));
+    const list = KITS.filter((k) => !chips.length || filter === "all" || k.thaw === filter || k.protein === filter);
     root.innerHTML = `
-      <div class="kit-topbar"><a class="kit-back" href="#kits">← Alle Kits</a>${navBars()}</div>
-      <div class="kit-head">
-        <div class="card-num">#${String(kit.num).padStart(3, "0")}</div>
-        <h2 class="kit-title">${esc(kit.title)}</h2>
-        <p class="kit-desc">${esc(kit.desc)}</p>
-        <div class="kit-badges">
-          <span class="kit-badge">${PROTEIN_LABEL[kit.protein]}</span>
-          <span class="kit-badge">${METHOD_LABEL[kit.method]}</span>
-          <span class="kit-badge">📦 ${kit.packTime} Min packen</span>
-          <span class="kit-badge">🔥 ${kit.cookTime} Min kochen</span>
-          <span class="kit-badge">🧊 ${THAW_LABEL[kit.thaw]}</span>
-          <span class="kit-badge">❄️ ${kit.freezerMonths} Monate haltbar</span>
-          <span class="kit-badge">💶 ca. ${fmtEuro(kit.costPerKit)} pro Kit</span>
-          <span class="kit-badge">${kit.carbMode === "bag" ? "🍜 Carbs im Beutel" : "🍚 Carbs frisch dazu"}</span>
-        </div>
-      </div>
-
-      <section class="kit-calc">
-        <div class="kit-calc-title">Kit-Rechner</div>
-        <div class="kit-calc-inputs">
-          <label>${esc(kit.base.name)} gesamt (roh)
-            <span class="kit-input-wrap"><input type="number" id="kitTotal" min="1" step="50" inputmode="numeric"><span>g</span></span>
-          </label>
-          <label>Anzahl Kits
-            <span class="kit-stepper"><button type="button" data-step="-1" aria-label="Ein Kit weniger">−</button><input type="number" id="kitCount" min="1" max="30" inputmode="numeric"><button type="button" data-step="1" aria-label="Ein Kit mehr">+</button></span>
-          </label>
-        </div>
-        <div id="kitCalcOut"></div>
+      <section class="hero"><div class="wrap">
+        <div><h1>Meal Prep, aber frisch</h1>
+        <p>Einmal packen, roh einfrieren und abends in 15 Minuten frisch kochen. Ein Beutel ist eine Portion.</p>
+        <a class="btn" href="#kits" id="toKits">Kits ansehen</a></div>
+        ${freezerScene(KITS)}
+      </div></section>
+      ${ready.length ? `<section class="tonight"><div class="wrap"><h2>Heute Abend aus deinem Gefrierfach</h2>
+        <div class="rows">${ready.map((k) => `<a href="#kits/${k.id}/kochen"><b>${esc(k.title)}</b><span>${k.cookTime} Min, ${thawText(k)}, noch ${stock(k.id)}</span><em>Kochen</em></a>`).join("")}</div></div></section>` : ""}
+      <section class="wrap" id="allKits">
+        <h2>Such dir ein Kit aus</h2>
+        ${chips.length ? `<div class="chips">${chips.map(([v, l]) => `<button type="button" data-filter="${v}" aria-pressed="${filter === v}">${l}</button>`).join("")}</div>` : ""}
+        <div class="cards">${list.map((k) => {
+          const m = kitMacros(k, NUTRIENTS);
+          return `<article class="card"><a href="#kits/${k.id}">
+            <div class="pic ${kitTone(k)}">${kitBag(k)}</div>
+            <h3>${esc(k.title)}</h3>
+            <p class="facts"><b>${k.cookTime} Min kochen</b> · ${thawText(k)} · ca. ${fmtEuro(k.costPerKit)}</p>
+            <p class="facts"><b>${Math.round(m.p)} g Protein</b> · ${Math.round(m.kcal)} kcal</p></a>
+            ${listBtn(k)}</article>`;
+        }).join("") || "<p>Kein Kit passt zu diesem Filter.</p>"}</div>
       </section>
+      <section class="how"><div class="wrap"><h2>So funktioniert ein Kit</h2><ol>
+        <li><h3>Packen</h3><p>Alles roh in Beutel, gleich mehrere auf einmal. Die Einkaufsliste rechnet die Mengen aus.</p></li>
+        <li><h3>Einfrieren</h3><p>Flach ins Gefrierfach, dort hält es bis zu 3 Monate. Die Seite merkt sich, was noch da ist.</p></li>
+        <li><h3>Kochen</h3><p>Nach der Arbeit Beutel auf, ab in Topf oder Pfanne. Höchstens 15 Minuten Arbeit.</p></li>
+      </ol></div></section>
+      <section class="wrap me"><img src="avatar.jpg?v=20260904" alt="Nick" width="112" height="112">
+        <div><h2>Ich bin Nick</h2><p>Kein Koch und kein Coach. Ich esse gern gut, hasse aber Schneiden und Waschen nach der Arbeit. Deshalb packe ich vor und koche abends frisch. Auf Instagram und TikTok siehst du, was klappt und was nicht.</p>
+        <p class="links"><a href="https://www.instagram.com/fitniikiter/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@fitniikiter" target="_blank" rel="noopener">TikTok</a></p></div></section>`;
+    $("#toKits").addEventListener("click", (e) => { e.preventDefault(); $("#allKits").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+    on("[data-filter]", "click", (b) => { filter = b.dataset.filter; const y = scrollY; renderStart(); scrollTo(0, y); });
+  }
 
-      <div class="kit-tabs">
-        <button type="button" class="kit-tab" data-tab="pack">📦 Packen</button>
-        <button type="button" class="kit-tab" data-tab="cook">🔥 Kochen</button>
-      </div>
-      <div id="kitTabBody"></div>
-      ${kit.hacks.length ? `<section class="kit-hacks"><div class="kit-section-title">Hacks</div><ul>${kit.hacks.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></section>` : ""}`;
-
-    const total = root.querySelector("#kitTotal");
-    const count = root.querySelector("#kitCount");
+  // ── Kit page ──────────────────────────────────────────
+  function renderDetail(kit, cooking) {
     const s = calcState(kit);
-    total.value = s.total;
-    count.value = s.kits;
+    root.innerHTML = `
+      <section class="kit-top ${kitTone(kit)}"><div class="wrap">
+        <div class="kit-text"><a class="back" href="#kits">← Alle Kits</a>
+          <h1>${esc(kit.title)}</h1><p>${esc(kit.desc)}</p>
+          <p class="facts"><span><b>${kit.packTime} Min</b> packen</span><span><b>${kit.cookTime} Min</b> kochen</span><span><b>${kit.freezerMonths} Monate</b> haltbar</span><span><b>${fmtEuro(kit.costPerKit)}</b> ca. pro Kit</span></p></div>
+        ${kitBag(kit)}
+      </div></section>
+      <div class="wrap">
+        <div id="kitMacros"></div>
+        <nav class="tabs" aria-label="Packen oder kochen"><a href="#kits/${kit.id}"${cooking ? "" : ' aria-current="true"'}>Packen</a><a href="#kits/${kit.id}/kochen"${cooking ? ' aria-current="true"' : ""}>Kochen</a></nav>
+        ${cooking ? "" : `<section class="batch"><h2>Wie viele Kits packst du?</h2>
+          <div class="batch-in"><label for="kitCount">Anzahl Kits</label><span class="stepper"><button type="button" data-step="-1" aria-label="Ein Kit weniger">−</button><input type="number" id="kitCount" min="1" max="30" inputmode="numeric" value="${s.kits}"><button type="button" data-step="1" aria-label="Ein Kit mehr">+</button></span>
+          <label for="kitTotal">${esc(kit.base.name)}, roh</label><span class="unit" data-u="g"><input type="number" id="kitTotal" min="1" step="50" inputmode="numeric" value="${s.total}"></span></div>
+          <div id="kitHint"></div>${listBtn(kit)}</section>`}
+        <div class="cols" id="kitBody"></div>
+        ${kit.hacks.length ? `<section class="hacks"><h2>Gut zu wissen</h2><ul>${kit.hacks.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></section>` : ""}
+      </div>`;
+    if (cooking) { drawMacros(calc(kit).perKit); return drawCook(kit); }
 
+    const total = $("#kitTotal"), count = $("#kitCount");
     const update = () => {
-      const t = Math.max(1, +total.value || 0);
-      const n = Math.min(30, Math.max(1, Math.round(+count.value || 1)));
+      const t = Math.max(1, +total.value || 0), n = clampKits(+count.value);
       store.set("kitCalc:" + kit.id, { total: t, kits: n });
       const r = kitCalc(kit, NUTRIENTS, t, n);
-      const sug = r.suggestedKits && r.suggestedKits !== n
-        ? `<button type="button" class="kit-suggest" data-kits="${r.suggestedKits}">Für ~${PROTEIN_TARGET} g Protein pro Kit reichen deine ${fmtG(t)} für <b>${r.suggestedKits} Kits</b>, übernehmen</button>`
-        : "";
-      root.querySelector("#kitCalcOut").innerHTML = `
-        <div class="kit-calc-result">${fmtG(r.baseGPerKit)} ${esc(kit.base.name)} pro Kit</div>
-        ${macroRow(r.perKit)}
-        <div class="kit-per">pro Kit · ca., selbst gerechnet</div>
-        ${sug}
-        ${listButton(kit, "wide")}
-        <div class="kit-freeze-row">
-          <button type="button" class="kit-freeze-btn" id="kitPack">🧊 ${n} ${n === 1 ? "Kit" : "Kits"} gepackt</button>
-          ${stock(kit.id) ? `<button type="button" class="kit-freeze-btn cook" id="kitCook">🔥 1 gekocht <small>(${stock(kit.id)} übrig)</small></button>` : ""}
-        </div>`;
-      const out = root.querySelector("#kitCalcOut");
-      bindListButtons(out, () => { refreshNavBars(root); update(); });
-      out.querySelector("#kitPack").addEventListener("click", () => { packKits(kit.id, n); refreshNavBars(root); update(); });
-      const ck = out.querySelector("#kitCook");
-      ck && ck.addEventListener("click", () => { cookKit(kit.id); refreshNavBars(root); update(); });
-      const b = root.querySelector(".kit-suggest");
-      b && b.addEventListener("click", () => { count.value = b.dataset.kits; update(); });
-      renderTab(root, kit, r);
+      drawMacros(r.perKit);
+      $("#kitHint").innerHTML = `<p>Das sind <b>${fmtG(r.baseGPerKit)}</b> pro Kit.${r.suggestedKits && clampKits(r.suggestedKits) !== n ? ` Für ca. ${PROTEIN_TARGET} g Protein pro Kit reicht es für <button type="button" class="link" id="kitUse">${kitsN(clampKits(r.suggestedKits))}</button>.` : ""}</p>`;
+      const use = $("#kitUse");
+      use && use.addEventListener("click", () => { count.value = clampKits(r.suggestedKits); update(); });
+      drawPack(kit, r);
     };
+    // More or fewer kits keep the grams per kit, so the shopping amount follows.
+    on(".batch [data-step]", "click", (b) => {
+      const old = clampKits(+count.value), n = clampKits(old + +b.dataset.step);
+      total.value = Math.round(((+total.value || kit.base.gPerKit * old) / old) * n);
+      count.value = n;
+      update();
+    });
     total.addEventListener("input", update);
     count.addEventListener("input", update);
-    root.querySelectorAll(".kit-stepper button").forEach((b) => b.addEventListener("click", () => {
-      count.value = Math.min(30, Math.max(1, (+count.value || 1) + +b.dataset.step));
-      update();
-    }));
-    root.querySelectorAll(".kit-tab").forEach((b) => b.addEventListener("click", () => { detailTab = b.dataset.tab; update(); }));
     update();
   }
 
-  // Ingredient table: amount per kit and for the whole batch.
-  function itemRows(items, kits, baseGPerKit) {
-    return items.map((it) => {
-      const g = it.isBase ? baseGPerKit : it.g;
-      const per = it.isBase ? fmtG(g) : it.amt || fmtG(g);
-      return `<tr><td>${esc(it.name)}</td><td>${esc(per)}</td><td>${g ? fmtG(g * kits) : ""}</td></tr>`;
-    }).join("");
+  function drawMacros(m) {
+    const p = site.plan();
+    $("#kitMacros").innerHTML = macros(m) + `<p class="note">Pro Kit, ca. und selbst gerechnet.${p ? ` Das sind ${Math.round((m.kcal / p.kcal) * 100)} % deiner Kalorien und ${Math.round((m.p / p.p) * 100)} % deines Proteins am Tag.` : ""}</p>`;
   }
 
-  function renderTab(root, kit, r) {
-    root.querySelectorAll(".kit-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === detailTab));
-    const body = root.querySelector("#kitTabBody");
-    const head = `<tr><th>Zutat</th><th>pro Kit</th><th>für ${r.kits} Kits</th></tr>`;
-    const steps = (list) => `<ol class="kit-steps">${list.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
-    if (detailTab === "pack") {
-      const base = Object.assign({}, kit.base, { isBase: true });
-      body.innerHTML = `
-        <div class="kit-section-title">Einkauf und Beutel</div>
-        <table class="kit-table">${head}${itemRows([base].concat(kit.bag), r.kits, r.baseGPerKit)}</table>
-        ${kit.sauce.length ? `<div class="kit-section-title">Soße (wird mit eingefroren)</div>
-        <table class="kit-table">${head}${itemRows(kit.sauce, r.kits, r.baseGPerKit)}</table>` : ""}
-        <div class="kit-section-title">So packst du ${r.kits} Kits</div>
-        ${steps(kit.packSteps)}`;
-    } else {
-      body.innerHTML = `
-        <div class="kit-section-title">Am Kochtag dazu</div>
-        <table class="kit-table"><tr><th>Zutat</th><th>pro Kit</th><th></th></tr>${kit.cookDay.map((it) => `<tr><td>${esc(it.name)}</td><td>${esc(it.amt || fmtG(it.g))}</td><td></td></tr>`).join("")}</table>
-        <div class="kit-section-title">So kochst du ein Kit</div>
-        ${steps(kit.cookSteps)}`;
-    }
+  // Steps can be ticked off, so you find your place again with wet hands.
+  function steps(list, key) {
+    const done = doneSteps[key] || (doneSteps[key] = {});
+    return `<ol class="steps" data-key="${key}">${list.map((s, i) => `<li><label><input type="checkbox" data-i="${i}"${done[i] ? " checked" : ""}><span>${esc(s)}</span></label></li>`).join("")}</ol>`;
+  }
+  const bindSteps = () => on(".steps input", "change", (c) => { doneSteps[c.closest("ol").dataset.key][c.dataset.i] = c.checked; });
+
+  function drawPack(kit, r) {
+    const base = Object.assign({}, kit.base, { isBase: true });
+    const table = (items) => `<table><thead><tr><th>Zutat</th><th>pro Kit</th><th>für ${kitsN(r.kits)}</th></tr></thead><tbody>${items.map((it) => {
+      const g = it.isBase ? r.baseGPerKit : it.g;
+      return `<tr><td>${esc(it.name)}</td><td>${esc(it.isBase ? fmtG(g) : it.amt || fmtG(g))}</td><td>${g ? fmtG(g * r.kits) : ""}</td></tr>`;
+    }).join("")}</tbody></table>`;
+    $("#kitBody").innerHTML = `
+      <section><h2>In den Beutel</h2>${table([base].concat(kit.bag))}
+        ${kit.sauce.length ? `<h2>Soße, auch einfrieren</h2>${table(kit.sauce)}` : ""}</section>
+      <section><h2>So packst du</h2>${steps(kit.packSteps, kit.id + ":pack")}
+        <button type="button" class="btn wide" id="kitPack">${kitsN(r.kits)} ins Gefrierfach legen</button>
+        <p class="note">${stock(kit.id) ? `Gerade im Gefrierfach: ${kitsN(stock(kit.id))}.` : "Merkt sich Datum und Haltbarkeit, nur auf diesem Gerät."}</p></section>`;
+    bindSteps();
+    $("#kitPack").addEventListener("click", () => packKits(kit.id, r.kits));
+  }
+
+  function drawCook(kit) {
+    const n = stock(kit.id);
+    $("#kitBody").innerHTML = `
+      <section><h2>Das brauchst du dazu</h2>
+        <table><thead><tr><th>Zutat</th><th>für 1 Kit</th></tr></thead><tbody>${kit.cookDay.map((it) => `<tr><td>${esc(it.name)}</td><td>${esc(it.amt || fmtG(it.g))}</td></tr>`).join("")}</tbody></table></section>
+      <section><h2>So kochst du</h2>
+        <p class="thaw">${kit.thaw === "frozen" ? "Direkt aus dem Gefrierfach, kein Auftauen nötig." : "Der Beutel muss vorher im Kühlschrank auftauen."}</p>
+        ${"wakeLock" in navigator ? '<button type="button" class="btn ghost" id="kitAwake" aria-pressed="false">Bildschirm anlassen</button>' : ""}
+        ${steps(kit.cookSteps, kit.id + ":cook")}
+        ${n ? `<button type="button" class="btn wide" id="kitCook">Gekocht, 1 Kit abziehen</button><p class="note">Noch ${kitsN(n)} im Gefrierfach.</p>` : ""}</section>`;
+    bindSteps();
+    const c = $("#kitCook"), a = $("#kitAwake");
+    c && c.addEventListener("click", () => { delete doneSteps[kit.id + ":cook"]; cookKit(kit.id); });
+    a && (showAwake(a), a.addEventListener("click", () => setAwake(!awake, a)));
+  }
+
+  // Screen stays on while cooking. The browser drops the lock on tab change.
+  let awake = null;
+  const showAwake = (b) => { b.setAttribute("aria-pressed", !!awake); b.textContent = awake ? "✓ Bildschirm bleibt an" : "Bildschirm anlassen"; };
+  async function setAwake(want, btn) {
+    try {
+      if (want) {
+        const lock = (awake = await navigator.wakeLock.request("screen"));
+        lock.addEventListener("release", () => { if (awake === lock) awake = null; const b = $("#kitAwake"); b && showAwake(b); });
+      } else if (awake) { const lock = awake; awake = null; await lock.release(); }
+    } catch (e) { site.toast("Das erlaubt dein Gerät gerade nicht."); }
+    btn && showAwake(btn);
   }
 
   // ── Shopping list ─────────────────────────────────────
-  // Sums every kit on the list (with the amounts from its calculator) by
-  // nutrition key, grouped by store section. Cooking-day items without
-  // grams are listed as text ("× N Kits").
+  // Sums all kits on the list by nutrition key, grouped by store section.
+  // Cooking-day items without grams are listed as text.
   function buildList() {
-    const rows = {}, extras = {}, kits = [];
-    for (const id of shopList) {
-      const kit = kitById(id);
-      const s = calcState(kit);
-      const r = kitCalc(kit, NUTRIENTS, s.total, s.kits);
-      kits.push({ kit, r });
+    const rows = {}, extras = {};
+    const kits = shopList.map((id) => ({ kit: kitById(id), r: calc(kitById(id)) }));
+    kits.forEach(({ kit, r }) => {
       kitItems(kit, r.baseGPerKit).forEach((it) => {
-        const key = it.nutKey;
-        const row = rows[key] || (rows[key] = { key, name: it.name, g: 0, cat: (NUTRIENTS[key] || {}).cat || "staples" });
+        const row = rows[it.nutKey] || (rows[it.nutKey] = { key: it.nutKey, name: it.name, g: 0, cat: (NUTRIENTS[it.nutKey] || {}).cat || "staples" });
         row.g += it.g * r.kits;
       });
-      // Same item in several kits (e.g. "Sesam") → one line with the kit count.
       kit.cookDay.filter((it) => !it.nutKey && !it.noShop).forEach((it) => {
         const x = extras[it.name] || (extras[it.name] = { key: "x:" + it.name, name: it.name, per: it.amt, n: 0 });
         x.n += r.kits;
       });
-    }
-    const extraList = Object.values(extras).map((x) => Object.assign(x, { amt: `${x.per} · für ${x.n} Kits` }));
-    return { kits, rows: Object.values(rows), extras: extraList };
+    });
+    const groups = CAT_ORDER.map((cat) => ({ title: CAT_LABEL[cat], rows: Object.values(rows).filter((r) => r.cat === cat).map((r) => ({ key: r.key, name: r.name, amt: fmtG(r.g) })) }));
+    groups.push({ title: "Für die Kochtage", rows: Object.values(extras).map((x) => ({ key: x.key, name: x.name, amt: `${x.per} · für ${kitsN(x.n)}` })) });
+    return { kits, groups: groups.filter((g) => g.rows.length) };
   }
+  const listText = (data) => [`Einkaufsliste (${data.kits.map((k) => `${k.r.kits}× ${k.kit.title}`).join(", ")})`]
+    .concat(...data.groups.map((g) => ["", g.title + ":", ...g.rows.map((r) => `- ${r.name}: ${r.amt}`)])).join("\n");
 
-  function listText(data) {
-    const lines = ["Einkaufsliste (" + data.kits.map((k) => `${k.r.kits}× ${k.kit.title}`).join(", ") + ")"];
-    for (const cat of CAT_ORDER) {
-      const rows = data.rows.filter((r) => r.cat === cat);
-      if (rows.length) lines.push("", CAT_LABEL[cat] + ":", ...rows.map((r) => `- ${r.name}: ${fmtG(r.g)}`));
-    }
-    if (data.extras.length) lines.push("", "Für die Kochtage:", ...data.extras.map((e) => `- ${e.name}: ${e.amt}`));
-    return lines.join("\n");
-  }
-
-  function renderList(root) {
+  function renderList() {
     const data = buildList();
-    const item = (key, name, amt) => `<label class="kit-check${checked[key] ? " done" : ""}"><input type="checkbox" data-key="${esc(key)}"${checked[key] ? " checked" : ""}><span class="kit-check-name">${esc(name)}</span><span class="kit-check-amt">${esc(amt)}</span></label>`;
-    root.innerHTML = `
-      <a class="kit-back" href="#kits">← Alle Kits</a>
-      <div class="kit-head"><h2 class="kit-title">Einkaufsliste</h2></div>
-      ${!data.kits.length ? `<p class="kit-empty">Noch keine Kits auf der Liste. Tipp bei einem Kit auf „+ Einkaufsliste“. Die Mengen kommen aus dem Kit-Rechner des Kits.</p>` : `
-      <section class="kit-calc">
-        <div class="kit-calc-title">Deine Kits</div>
-        ${data.kits.map(({ kit, r }) => `<div class="kit-list-kit">
-          <a href="#kits/${kit.id}">${esc(kit.title)}</a>
-          <span>${r.kits} Kits · ${fmtG(r.baseGPerKit * r.kits)} ${esc(kit.base.name)}</span>
-          <button type="button" class="kit-list-remove" data-list="${kit.id}" aria-label="${esc(kit.title)} entfernen">✕</button>
-        </div>`).join("")}
-        <p class="kit-per" style="text-align:left;margin:8px 0 0">Mengen ändern: Kit öffnen und im Kit-Rechner anpassen.</p>
+    const all = data.groups.flatMap((g) => g.rows);
+    const left = () => { const n = all.filter((r) => !checked[r.key]).length; return n ? `Noch ${n} von ${all.length} Zutaten` : "Alles im Wagen"; };
+    const rest = KITS.filter((k) => !onList(k.id));
+    root.innerHTML = `<div class="wrap page">
+      <h1>Einkaufsliste</h1>
+      <p class="lead">${data.kits.length ? `<span id="listLeft">${left()}</span>` : "Wähl ein Kit, die Mengen rechnet die Seite für dich zusammen."}</p>
+      <div class="cols"><section>
+        ${data.kits.length ? `<h2>Deine Kits</h2><div class="rows">${data.kits.map(({ kit, r }) => `<div><a href="#kits/${kit.id}">${esc(kit.title)}</a>${stepper(kit.id, r.kits, kit.title)}<button type="button" class="x" data-off="${kit.id}" aria-label="${esc(kit.title)} von der Liste nehmen">×</button></div>`).join("")}</div>` : ""}
+        ${rest.length ? `<h2>${data.kits.length ? "Noch ein Kit dazu?" : "Was willst du packen?"}</h2><div class="add">${rest.map((k) => `<button type="button" data-add="${k.id}"><span class="pic ${kitTone(k)}">${kitBag(k)}</span><b>${esc(k.title)}</b><span>${kitsN(calcState(k).kits)} dazu</span></button>`).join("")}</div>` : ""}
       </section>
-      ${CAT_ORDER.map((cat) => {
-        const rows = data.rows.filter((r) => r.cat === cat);
-        return rows.length ? `<div class="kit-section-title">${CAT_LABEL[cat]}</div><div class="kit-checks">${rows.map((r) => item(r.key, r.name, fmtG(r.g))).join("")}</div>` : "";
-      }).join("")}
-      ${data.extras.length ? `<div class="kit-section-title">Für die Kochtage</div><div class="kit-checks">${data.extras.map((e) => item(e.key, e.name, e.amt)).join("")}</div>` : ""}
-      <div class="kit-list-actions">
-        <button type="button" class="kit-tab active" id="kitListCopy">📋 Liste kopieren</button>
-        <button type="button" class="kit-tab" id="kitListReset">Haken zurücksetzen</button>
-      </div>`}`;
-    root.querySelectorAll(".kit-check input").forEach((c) => c.addEventListener("change", () => {
+      ${data.kits.length ? `<section>${data.groups.map((g) => `<h2>${g.title}</h2><div class="checks">${g.rows.map((r) => `<label><input type="checkbox" data-key="${esc(r.key)}"${checked[r.key] ? " checked" : ""}><span>${esc(r.name)}</span><b>${esc(r.amt)}</b></label>`).join("")}</div>`).join("")}
+        <div class="actions"><button type="button" class="btn" id="listCopy">Liste kopieren</button><button type="button" class="btn ghost" id="listReset">Haken entfernen</button></div></section>` : ""}
+      </div></div>`;
+    on("[data-add]", "click", (b) => { toggleList(b.dataset.add); renderList(); });
+    on("[data-off]", "click", (b) => {
+      const id = b.dataset.off;
+      toggleList(id); renderList();
+      site.toast(`${kitById(id).title} entfernt`, () => { onList(id) || toggleList(id); render(true); });
+    });
+    on("[data-step]", "click", (b) => {
+      const kit = kitById(b.parentNode.dataset.kit), s = calcState(kit), n = clampKits(s.kits + +b.dataset.step);
+      store.set("kitCalc:" + kit.id, { total: Math.round((s.total / s.kits) * n), kits: n });
+      renderList();
+      $(`[data-kit="${kit.id}"] [data-step="${b.dataset.step}"]`).focus();
+    });
+    on(".checks input", "change", (c) => {
       c.checked ? (checked[c.dataset.key] = 1) : delete checked[c.dataset.key];
       store.set("kitListChecked", checked);
-      c.closest(".kit-check").classList.toggle("done", c.checked);
-    }));
-    root.querySelectorAll(".kit-list-remove").forEach((b) => b.addEventListener("click", () => { toggleList(b.dataset.list); renderList(root); }));
-    const copy = root.querySelector("#kitListCopy");
-    copy && copy.addEventListener("click", () => {
-      const done = () => { copy.textContent = "✓ Kopiert"; setTimeout(() => (copy.textContent = "📋 Liste kopieren"), 1500); };
-      navigator.clipboard ? navigator.clipboard.writeText(listText(data)).then(done, () => {}) : null;
+      $("#listLeft").textContent = left();
     });
-    const reset = root.querySelector("#kitListReset");
-    reset && reset.addEventListener("click", () => { checked = {}; store.set("kitListChecked", checked); renderList(root); });
+    if (!data.kits.length) return;
+    $("#listCopy").addEventListener("click", () => {
+      const fail = () => site.toast("Kopieren hat nicht geklappt.");
+      navigator.clipboard ? navigator.clipboard.writeText(listText(data)).then(() => site.toast("Liste kopiert"), fail) : fail();
+    });
+    $("#listReset").addEventListener("click", () => { checked = {}; store.set("kitListChecked", checked); renderList(); });
   }
 
-  // ── Freezer view ──────────────────────────────────────
-  function renderFreezer(root) {
-    const ids = KITS.map((k) => k.id).filter((id) => stock(id));
-    const total = freezerTotal();
-    root.innerHTML = `
-      <a class="kit-back" href="#kits">← Alle Kits</a>
-      <div class="kit-head">
-        <h2 class="kit-title">Mein Gefrierfach</h2>
-        <p class="kit-desc">${total ? `${total} ${total === 1 ? "Kit wartet" : "Kits warten"} auf dich.` : "Leer. Pack ein Kit und tipp auf der Kit-Seite auf „gepackt“."}${cooked ? ` Schon ${cooked} ${cooked === 1 ? "Abend" : "Abende"} selbst gekocht statt Lieferdienst.` : ""}</p>
-      </div>
-      ${ids.map((id) => {
-        const kit = kitById(id);
-        const m = kitMacros(kit, NUTRIENTS, calcState(kit).total / calcState(kit).kits);
-        return `<section class="kit-calc kit-freezer-kit">
-          <div class="kit-freezer-top">
-            <a class="kit-freezer-title" href="#kits/${id}">${esc(kit.title)}</a>
-            <span class="kit-freezer-count">${stock(id)}</span>
-          </div>
-          <div class="kit-per" style="text-align:left;margin:0 0 8px">${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g Protein pro Kit · ${kit.cookTime} Min · ${kit.thaw === "frozen" ? "direkt aus dem TK" : "vorher auftauen"}</div>
-          ${freezer[id].map((b) => {
-            const t = bestBefore(kit, b.d);
-            const f = freshness(t);
-            return `<div class="kit-batch ${f}">${b.n}× gepackt am ${fmtDate(new Date(b.d + "T12:00:00"))} · haltbar bis ${fmtDate(t)}${f === "over" ? " · ⚠️ abgelaufen" : f === "soon" ? " · bald essen" : ""}</div>`;
-          }).join("")}
-          <div class="kit-freeze-row">
-            <button type="button" class="kit-freeze-btn cook" data-cook="${id}">🔥 1 gekocht</button>
-            <button type="button" class="kit-freeze-btn" data-clear="${id}">Alle entfernen</button>
-          </div>
-        </section>`;
-      }).join("")}`;
-    root.querySelectorAll("[data-cook]").forEach((b) => b.addEventListener("click", () => { cookKit(b.dataset.cook); renderFreezer(root); }));
-    root.querySelectorAll("[data-clear]").forEach((b) => b.addEventListener("click", () => {
-      if (!window.confirm("Alle Kits dieser Sorte aus dem Gefrierfach entfernen?")) return;
-      delete freezer[b.dataset.clear];
-      saveFreezer();
-      renderFreezer(root);
-    }));
+  // ── Freezer ───────────────────────────────────────────
+  function renderFreezer() {
+    const kits = inFreezer(), total = kits.reduce((a, k) => a + stock(k.id), 0);
+    root.innerHTML = `<div class="wrap page">
+      <h1>Mein Gefrierfach</h1>
+      <p class="lead">${total ? `${kitsN(total)} ${total === 1 ? "wartet" : "warten"} auf dich.` : "Noch leer. Sobald du Kits gepackt hast, siehst du hier, was da ist und wie lange es hält."}${cooked ? ` Schon ${cooked} ${cooked === 1 ? "Abend" : "Abende"} selbst gekocht statt Lieferdienst.` : ""}</p>
+      ${total ? "" : '<a class="btn" href="#kits">Kit zum Packen aussuchen</a>'}
+      <div class="shelf">${kits.map((k) => `<article>
+        <div class="pic ${kitTone(k)}">${kitBag(k)}<b class="n">${stock(k.id)}×</b></div>
+        <div><h2><a href="#kits/${k.id}">${esc(k.title)}</a></h2>
+        <p class="facts">${k.cookTime} Min kochen · ${thawText(k)}</p>
+        <ul>${freezer[k.id].map((b) => {
+          const t = bestBefore(k, b.d), days = (t - new Date()) / 864e5;
+          return `<li${days < 14 ? ' class="soon"' : ""}>${b.n}× vom ${fmtDate(new Date(b.d + "T12:00:00"))}, ${days < 0 ? `war haltbar bis ${fmtDate(t)}` : `hält bis ${fmtDate(t)}`}${days >= 0 && days < 14 ? ", bald essen" : ""}</li>`;
+        }).join("")}</ul>
+        <div class="actions"><a class="btn" href="#kits/${k.id}/kochen">Jetzt kochen</a><button type="button" class="btn ghost" data-cook="${k.id}">1 abziehen</button><button type="button" class="link" data-clear="${k.id}">Alle entfernen</button></div></div>
+      </article>`).join("")}</div></div>`;
+    on("[data-cook]", "click", (b) => cookKit(b.dataset.cook));
+    on("[data-clear]", "click", (b) => changeFreezer(`${kitById(b.dataset.clear).title} entfernt`, () => { delete freezer[b.dataset.clear]; }));
   }
 
-  // ── Entry point (called by switchTab and on hash changes) ──
-  function renderKits() {
-    const root = document.getElementById("kitsRoot");
-    if (!root || typeof KITS === "undefined") return;
-    const id = idFromHash();
-    if (id) {
-      if (root.dataset.kit !== id) { detailTab = "pack"; window.scrollTo(0, 0); }
-      root.dataset.kit = id;
-      id === LIST_ROUTE ? renderList(root) : id === FREEZER_ROUTE ? renderFreezer(root) : renderDetail(root, kitById(id));
-    } else {
-      root.dataset.kit = "";
-      renderGrid(root);
-    }
+  // ── Router ────────────────────────────────────────────
+  let lastPage = null, startY = 0;
+  function render(keepScroll) {
+    const [page, id, sub] = location.hash.slice(1).split("/");
+    if (page && page !== "kits") { lastPage = null; return; } // #calc belongs to site.js
+    const kit = kitById(id), view = kit || id === LIST_ROUTE || id === FREEZER_ROUTE ? id : "";
+    const y = scrollY;
+    const cooking = !!kit && sub === "kochen";
+    if (awake && !cooking) setAwake(false);
+    if (view === LIST_ROUTE) renderList();
+    else if (view === FREEZER_ROUTE) renderFreezer();
+    else if (kit) renderDetail(kit, cooking);
+    else renderStart();
+    document.title = (kit ? kit.title + " | " : view === LIST_ROUTE ? "Einkaufsliste | " : view === FREEZER_ROUTE ? "Gefrierfach | " : "") + "Nick, Meal Prep aber frisch";
+    // Same kit, other tab: stay where you are. Back to the start page: old position.
+    if (keepScroll === true || (lastPage === view && view)) scrollTo(0, y);
+    else scrollTo(0, view || lastPage === null ? 0 : lastPage === "" ? 0 : startY);
+    lastPage = view;
   }
-
-  window.renderKits = renderKits;
-  window.addEventListener("hashchange", () => { if (/^#?(kits|$)/.test(window.location.hash.replace(/^#/, "") || "")) renderKits(); });
-  renderKits();
+  window.addEventListener("scroll", () => { if (lastPage === "" && !/^#(calc|kits\/)/.test(location.hash)) startY = scrollY; }, { passive: true });
+  window.addEventListener("hashchange", () => render());
+  counts();
+  render();
 })();

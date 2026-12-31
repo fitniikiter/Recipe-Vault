@@ -7,7 +7,7 @@ const KITS = [
     "id": "scharfe-udon-ramen",
     "num": 1,
     "title": "Scharfe Udon-Ramen",
-    "desc": "Alles roh in den Beutel, ab ins Gefrierfach. Am Abend nur Wasser kochen, Beutel rein, 10 Minuten. Schneller als der Lieferdienst den Fahrer gefunden hat.",
+    "desc": "Alles roh in den Beutel, ab ins Gefrierfach. Am Abend nur Wasser kochen, Beutel rein, Soßen-Würfel dazu, 10 Minuten. Schneller als der Lieferdienst den Fahrer gefunden hat.",
     "protein": "tofu",
     "method": "pot",
     "carbMode": "bag",
@@ -121,14 +121,14 @@ const KITS = [
       "Pak Choi in Streifen schneiden, Enoki unten abschneiden und auseinanderzupfen, beides verteilen.",
       "Tofu in Würfel schneiden, mit dem frittierten Tofu auf die Beutel verteilen.",
       "Überall eine Handvoll TK-Frühlingszwiebeln rein.",
-      "Soße für alle 5 Kits in einer Schüssel verrühren (Mengen × 5) und gleichmäßig verteilen.",
-      "Luft rausdrücken, verschließen, flach einfrieren. Flach friert schneller und stapelt sich besser."
+      "Soße für alle 5 Kits in einer Schüssel verrühren (Mengen × 5), in die Eiswürfelform füllen, ergibt ca. 10 Würfel. 4 bis 6 Stunden einfrieren, dann in einen beschrifteten Beutel. Geht auch schon am Vortag.",
+      "Beutel: Luft rausdrücken, verschließen, flach einfrieren. Flach friert schneller und stapelt sich besser."
     ],
     "cookSteps": [
       "350 ml Wasser im Topf aufkochen.",
-      "Beutel direkt aus dem Gefrierfach aufschneiden und alles in den Topf geben. Kein Auftauen nötig.",
+      "Beutel direkt aus dem Gefrierfach aufschneiden und in den Topf geben. Kein Auftauen nötig.",
       "Bei mittlerer Hitze 8 bis 10 Minuten köcheln, ab und zu umrühren, bis alles heiß ist und die Enoki weich sind.",
-      "Probieren, bei Bedarf mit etwas Sojasauce nachsalzen. Fertig."
+      "In den letzten 3 Minuten 2 Soßen-Würfel einrühren, bis sie ganz geschmolzen sind. Öl drüber, probieren, bei Bedarf mit etwas Sojasauce nachsalzen. Fertig."
     ],
     "hacks": [
       "Gefrorener Tofu wird schwammiger und saugt die Brühe besser auf. Das ist hier ein Vorteil.",
@@ -331,12 +331,12 @@ const KITS = [
     "id": "soja-knoblauch-haehnchen",
     "num": 3,
     "title": "Soja-Knoblauch-Hähnchen",
-    "desc": "Das Starter-Kit. Hähnchenstreifen in Soja-Marinade, flach eingefroren. Am Abend scharf anbraten, Zwiebel und Knoblauch aus dem Gefrierfach dazu, die Marinade wird zur Soße. 12 Minuten, eine Pfanne.",
+    "desc": "Das Starter-Kit. Hähnchenstreifen in Soja-Marinade, flach eingefroren. Am Abend scharf anbraten, Zwiebel und Knoblauch aus dem Gefrierfach dazu, die Marinade wird zur Soße. 15 Minuten, eine Pfanne.",
     "protein": "chicken",
     "method": "pan",
     "carbMode": "fresh",
     "packTime": 60,
-    "cookTime": 12,
+    "cookTime": 15,
     "thaw": "fridge",
     "freezerMonths": 3,
     "costPerKit": 2.8,
@@ -430,16 +430,18 @@ const KITS = [
     ],
     "cookSteps": [
       "Abend vorher: Beutel in den Kühlschrank (höchstens 1 Tag). Vergessen? Kaltes Wasserbad 20 bis 30 Min.",
-      "Reis in den Reiskocher. Brokkoli in den Airfryer, 200 °C, 10 bis 12 Min, einmal schütteln. Oder im Topf mit 2 bis 3 cm Wasser und Deckel, 4 bis 5 Min ab Kochen.",
+      "Reis in den Reiskocher. Mehr Geräte brauchst du nicht, der Rest passiert in einer Pfanne.",
       "Pfanne leer auf mittel-hoch ca. 2 Min, bis ein Wassertropfen tanzt. Öl rein.",
       "Streifen aus dem Beutel rutschen lassen, die Marinade bleibt drin. Eine Lage, 3 Min nicht anfassen, wenden, 2 Min.",
-      "Fleisch an den Rand, mittlere Hitze. Zwiebel-Riegel 90 Sek in die Mitte, dann Knoblauch-Riegel 30 Sek.",
-      "Marinade rein, mindestens 1 Min sprudelnd kochen und den Bratsatz damit lösen. Brokkoli dazu, schwenken. Innen 75 °C.",
+      "Fleisch raus auf einen sauberen Teller, mittlere Hitze. Gefrorenen Brokkoli und Zwiebel-Riegel rein, 3 EL Wasser, Deckel drauf, 4 bis 5 Min.",
+      "Deckel ab, Restwasser verdampfen lassen, Knoblauch-Riegel 30 Sek.",
+      "Marinade rein, mindestens 1 Min sprudelnd kochen und den Bratsatz damit lösen.",
+      "Fleisch mit dem Saft vom Teller zurück, ca. 1 Min schwenken, bis die Soße glänzt. Innen 75 °C.",
       "Mit Sesamöl, Sesam, Frühlingszwiebeln und Limette fertig machen."
     ],
     "hacks": [
       "Die Stärke im Beutel bindet die Marinade ab ca. 70 °C zur Soße. Zucker kommt nicht rein, der würde verbrennen.",
-      "Fleisch zuerst und allein in die Pfanne, Gemüse nie in die Bratpfanne. Lieber ein Topf mehr als graues Hähnchen.",
+      "Fleisch zuerst und allein in die Pfanne, das Gemüse erst, wenn das Fleisch raus ist. Sonst kocht das Hähnchen und wird grau.",
       "Ein Gochujang-Würfel zur Marinade macht daraus einen Korea-Abend."
     ],
     "image": "",

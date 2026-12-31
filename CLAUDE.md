@@ -5,13 +5,15 @@ Static single-page app. GitHub Pages + Cloudflare custom domain (fitniikiter.com
 NO backend. NO framework. NO external code dependencies. Always free.
 
 ## Files (see .claude/map.md for a "where is X" guide)
-- index.html (~57KB) — HTML skeleton only: nav, the 5 pages, modals. Loads the
-  four files below. Two tiny inline scripts remain (scroll-top, SW register).
-- style.css (~135KB) — ALL CSS. Light-mode overrides use `html.light ...`.
-- app.js (~236KB) — ALL app logic + inline reference data (NUT, INGREDIENT_DB,
-  CARB_RATIOS, DIETARY_FILTERS, PANTRY_ITEMS, ING_NAME_MAP, CARB_COMPARE,
-  PROTEIN_DEFS). Grep the function/const name.
-- recipes.js (~48KB) — GENERATED test set (16 recipes) that the site loads:
+- index.html — shell: header + menu, calculator form, footer. Loads the files below.
+- style.css — ALL CSS of the root site (redesign 2026-12). Colours are tokens on
+  `:root`; dark mode = same tokens again (device setting or `data-theme="dark"`).
+- site.js — theme, menu state, toast with undo, calorie calculator.
+- kit-art.js — draws every kit as a freezer bag from its `nutKey`s. New ingredient
+  without a drawing = just not shown; add one in `DRAW`. `image` in a kit = photo instead.
+- app.js (~236KB) — OLD app logic, NOT loaded by the site any more. Kept because
+  tools/check-*.js read the macro engine and ingredient maps out of it.
+- recipes.js (~48KB) — GENERATED test set (16 recipes), not loaded any more (tools only):
   `const R` (recipe cards) and `const RECIPE_DETAILS` (full details).
 - recipes-archive.js (~600KB) — the FULL catalog (198 recipes), NOT loaded by the
   site. Source of truth for recipe content. `node tools/build-testset.js`
@@ -22,7 +24,7 @@ NO backend. NO framework. NO external code dependencies. Always free.
   (needs life-os checked out next to this repo). Only `web: ja` kits and only
   whitelisted keys get copied: this repo is public, life-os is private.
   kit-engine.js — shared macro math + kit calculator (browser globals + Node).
-  kits-ui.js — the Kits tab (grid, detail with Packen/Kochen, kit calculator,
+  kits-ui.js — start page, kit page (Packen / Kochen at #kits/<id>/kochen), kit calculator,
   shopping list at #kits/einkaufsliste, freezer at #kits/gefrierfach).
   tools/validate-kits.js checks the kits (also run by tools/check.js).
 - **data/nutrients.csv — THE single nutrition source** (per 100 g raw, EU label
@@ -34,7 +36,7 @@ NO backend. NO framework. NO external code dependencies. Always free.
   life-os/skills/fitniikiter-macro-check/references/nutrients.csv (when life-os is
   checked out next to this repo). tools/check.js fails if a copy is stale.
 - nutrition.js (~46KB) — OLD USDA DB (NUTRITION_DB, carbs incl. fiber), only for
-  the hidden legacy code; goes away with the cleanup. Kits do NOT use it.
+  the old app.js and the tools, not loaded by the site. Kits do NOT use it.
 - manifest.json + sw.js + icon-192.png + icon-512.png + og-kits.jpg + avatar.jpg
   — PWA + social assets. og-kits.jpg = share preview of the root site; og-image.png
   is the old one, still used by /alt. /fonts + fonts.css = self-hosted fonts.
@@ -47,7 +49,7 @@ NO backend. NO framework. NO external code dependencies. Always free.
   fitniikiter/life-os repo, memory/brand.md). Git backup: branch
   claude/recipe-vault-backup-2026-12-16.
 
-To edit: UI/style → style.css · app logic → app.js · recipes → recipes-archive.js.
+To edit: style → style.css · kits, list, freezer → kits-ui.js · menu, calculator → site.js · recipes → recipes-archive.js.
 Read only the file you need — that's the whole point of the split.
 
 ## Tabs
@@ -55,14 +57,14 @@ Kits (default, no hash; a kit opens at #kits/<id>) · Kalorienrechner (#calc,
 German since 2026-12-17). Recipes, Nutrition and Randomizer were removed from
 the nav in step 5 (2026-12-17): they live in /alt. An inline script in the <head>
 of index.html sends ?recipe= links (incl. the /r/<id> stubs) and #recipes /
-#nutrition / #randomizer to /alt. Their pages + code are still in index.html /
-app.js (hidden, TAB_IDS = kits + calc) — dead code to remove in a later cleanup.
-My Pantry is switched OFF (`pantry-off` class on <html>).
+#nutrition / #randomizer to /alt. Menu: Kits · Einkauf · Gefrierfach · Kalorien
+(bottom bar on phones, up to 860px).
 
-Saved in the visitor's browser only (localStorage): favorites, sort order,
-diet filters, calculator inputs, Randomizer target + planned day, theme,
-kit calculator inputs per kit (kitCalc:<id>), kit filters, shopping list
-(kitList, kitListChecked), freezer stock (kitFreezer) and kits cooked (kitCooked).
+Saved in the visitor's browser only (localStorage), never rename these keys: theme
+(fitniikiter_theme), calculator inputs (calcInputs), kit calculator per kit
+(kitCalc:<id>), shopping list (kitList, kitListChecked), freezer stock (kitFreezer)
+and kits cooked (kitCooked).
+Changed a css/js file? Raise its `?v=` in index.html, or visitors keep the old copy.
 
 ## Rules — ALWAYS FOLLOW
 - Website agent rule (life-os agenten/agent-website.md): every push to main is live,

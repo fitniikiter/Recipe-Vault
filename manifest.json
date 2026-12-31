@@ -7,8 +7,8 @@
   "display": "standalone",
   "orientation": "portrait",
   "lang": "de",
-  "background_color": "#0e0e0e",
-  "theme_color": "#0e0e0e",
+  "background_color": "#1d4a3a",
+  "theme_color": "#1d4a3a",
   "categories": [
     "food",
     "health",

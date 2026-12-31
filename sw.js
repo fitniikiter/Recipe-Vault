@@ -17,28 +17,29 @@
  *
  * Bump CACHE_VERSION only if you ever need to hard-invalidate everything.
  */
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE = "recipe-vault-" + CACHE_VERSION;
 
 // Stable, query-string-free URLs that make the app usable offline after the
-// first visit. recipes.js / nutrition.js carry a ?v= cache-buster and are
-// picked up by the runtime stale-while-revalidate handler instead.
+// first visit. The scripts and styles are loaded with a ?v= cache-buster;
+// offline, the plain copies below stand in for them.
 const PRECACHE = [
   "./",
   "./index.html",
   "./style.css",
-  "./app.js",
+  "./site.js",
+  "./kits-ui.js",
+  "./kit-art.js",
+  "./kit-engine.js",
+  "./kits.js",
+  "./nutrients.js",
+  "./avatar.jpg",
   "./fonts.css",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
-  "./og-image.png",
-  "./fonts/bebasneue-400-normal-latin.woff2",
-  "./fonts/bebasneue-400-normal-latin-ext.woff2",
-  "./fonts/dmsans-300-normal-latin.woff2",
-  "./fonts/dmsans-300-normal-latin-ext.woff2",
-  "./fonts/dmsans-300-italic-latin.woff2",
-  "./fonts/dmsans-300-italic-latin-ext.woff2",
+  "./fonts/barlowcondensed-700-normal-latin.woff2",
+  "./fonts/caveatbrush-400-normal-subset.woff2",
   "./fonts/dmsans-400-normal-latin.woff2",
   "./fonts/dmsans-400-normal-latin-ext.woff2",
   "./fonts/dmsans-500-normal-latin.woff2",
