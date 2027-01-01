@@ -30,14 +30,21 @@
   const thawText = (k) => (k.thaw === "frozen" ? "ohne Auftauen" : "vorher auftauen");
   const kitById = (id) => KITS.find((k) => k.id === id);
   const store = {
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    // Saved data of another type than the default counts as damaged: use the default.
+    get(k, d) {
+      try {
+        const v = JSON.parse(localStorage.getItem(k));
+        return v == null || (d != null && (typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d))) ? d : v;
+      } catch (e) { return d; }
+    },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
 
   // ── State ─────────────────────────────────────────────
+  const okBatches = (f) => Object.fromEntries(Object.entries(f).filter(([, l]) => Array.isArray(l) && l.every((b) => b && b.n > 0 && b.d)));
   let shopList = store.get("kitList", []).filter(kitById);
   let checked = store.get("kitListChecked", {});
-  let freezer = store.get("kitFreezer", {});
+  let freezer = okBatches(store.get("kitFreezer", {}));
   let cooked = store.get("kitCooked", 0);
   let filter = "all";
   // Another tab may have changed the saved data: read it again before every
@@ -45,7 +52,7 @@
   function reload() {
     shopList = store.get("kitList", shopList).filter(kitById);
     checked = store.get("kitListChecked", checked);
-    freezer = store.get("kitFreezer", freezer);
+    freezer = okBatches(store.get("kitFreezer", freezer));
     cooked = store.get("kitCooked", cooked);
   }
   const doneSteps = {}; // ticked steps, until the page is reloaded
@@ -55,6 +62,7 @@
   const inFreezer = () => KITS.filter((k) => stock(k.id));
   const counts = () => site.counts(shopList.length, inFreezer().reduce((a, k) => a + stock(k.id), 0));
 
+  // Returns the ticks that went with the kit, so undo can bring them back.
   function toggleList(id) {
     const want = !onList(id); // what the button on screen promised
     reload();
@@ -62,29 +70,39 @@
     store.set("kitList", shopList);
     // Forget ticks of ingredients that left the list, the next shopping trip starts fresh.
     const keys = new Set(buildList().groups.flatMap((g) => g.rows.map((r) => r.key)));
-    Object.keys(checked).forEach((k) => keys.has(k) || delete checked[k]);
+    const gone = {};
+    Object.keys(checked).forEach((k) => { if (!keys.has(k)) { gone[k] = checked[k]; delete checked[k]; } });
     store.set("kitListChecked", checked);
     counts();
+    return gone;
   }
-  // Runs a freezer change, saves it, redraws and offers to undo it.
-  function changeFreezer(text, change) {
+  // Runs a change to one kit's batches, saves it, redraws and offers to undo it.
+  // Undo touches only this kit: another tab may have packed something else.
+  function changeFreezer(id, text, change) {
     reload();
-    const before = JSON.stringify([freezer, cooked]);
+    const before = JSON.stringify(freezer[id] || []), cookedBefore = cooked;
     const save = () => { store.set("kitFreezer", freezer); store.set("kitCooked", cooked); counts(); render(true); };
     change();
     save();
-    site.toast(text, () => { [freezer, cooked] = JSON.parse(before); save(); });
+    const added = cooked - cookedBefore;
+    site.toast(text, () => {
+      reload();
+      freezer[id] = JSON.parse(before);
+      if (!freezer[id].length) delete freezer[id];
+      cooked = Math.max(0, cooked - added);
+      save();
+    });
   }
   function today() {
     const t = new Date(), p = (n) => String(n).padStart(2, "0");
     return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
   }
-  const packKits = (id, n) => changeFreezer(`${kitsN(n)} im Gefrierfach`, () => {
+  const packKits = (id, n) => changeFreezer(id, `${kitsN(n)} im Gefrierfach`, () => {
     const list = freezer[id] || (freezer[id] = []), last = list[list.length - 1];
     last && last.d === today() ? (last.n += n) : list.push({ d: today(), n });
   });
   // Cooking takes from the oldest packing day first (first in, first out).
-  const cookKit = (id) => changeFreezer("Guten Appetit! 1 Kit weniger im Gefrierfach", () => {
+  const cookKit = (id) => changeFreezer(id, "Guten Appetit! 1 Kit weniger im Gefrierfach", () => {
     const list = freezer[id];
     if (!list || !list.length) return;
     if (--list[0].n <= 0) list.shift();
@@ -160,7 +178,7 @@
         <div><h2>Ich bin Nick</h2><p>Kein Koch und kein Coach. Ich esse gern gut, hasse aber Schneiden und Waschen nach der Arbeit. Deshalb packe ich vor und koche abends frisch. Auf Instagram und TikTok siehst du, was klappt und was nicht.</p>
         <p class="links"><a href="https://www.instagram.com/fitniikiter/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@fitniikiter" target="_blank" rel="noopener">TikTok</a></p></div></section>`;
     $("#toKits").addEventListener("click", (e) => { e.preventDefault(); $("#allKits").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
-    on("[data-filter]", "click", (b) => { filter = b.dataset.filter; const y = scrollY; renderStart(); scrollTo(0, y); });
+    on("[data-filter]", "click", (b) => { filter = b.dataset.filter; render(true); });
   }
 
   // ── Kit page ──────────────────────────────────────────
@@ -178,7 +196,7 @@
         <nav class="tabs" aria-label="Packen oder kochen"><a href="#kits/${kit.id}"${cooking ? "" : ' aria-current="true"'}>Packen</a><a href="#kits/${kit.id}/kochen"${cooking ? ' aria-current="true"' : ""}>Kochen</a></nav>
         ${cooking ? "" : `<section class="batch"><h2>Wie viele Kits packst du?</h2>
           <div class="batch-in"><label for="kitCount">Anzahl Kits</label><span class="stepper"><button type="button" data-step="-1" aria-label="Ein Kit weniger">−</button><input type="number" id="kitCount" min="1" max="30" inputmode="numeric" value="${s.kits}"><button type="button" data-step="1" aria-label="Ein Kit mehr">+</button></span>
-          <label for="kitTotal">${esc(kit.base.name)}, roh</label><span class="unit" data-u="g"><input type="number" id="kitTotal" min="1" step="50" inputmode="numeric" value="${s.total}"></span></div>
+          <label for="kitTotal">${esc(kit.base.name)}, roh</label><span class="unit" data-u="g"><input type="number" id="kitTotal" min="1" step="50" inputmode="numeric" value="${Math.round(s.total)}"></span></div>
           <div id="kitHint"></div>${listBtn(kit)}</section>`}
         <div class="cols" id="kitBody"></div>
         ${kit.hacks.length ? `<section class="hacks"><h2>Gut zu wissen</h2><ul>${kit.hacks.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></section>` : ""}
@@ -186,11 +204,13 @@
     if (cooking) { drawMacros(calc(kit).perKit); return drawCook(kit); }
 
     const total = $("#kitTotal"), count = $("#kitCount");
+    // The field shows full grams, `exact` keeps the fraction: − and + end where they began.
+    let exact = s.total;
+    const kitsNow = () => (+count.value > 0 ? clampKits(+count.value) : calcState(kit).kits);
     const update = () => {
       // An empty field is someone typing: calculate with the usual amount, save nothing.
       const filled = +total.value > 0 && +count.value > 0;
-      const n = +count.value > 0 ? clampKits(+count.value) : calcState(kit).kits;
-      const t = +total.value > 0 ? +total.value : kit.base.gPerKit * n;
+      const n = kitsNow(), t = +total.value > 0 ? exact : kit.base.gPerKit * n;
       if (filled) store.set("kitCalc:" + kit.id, { total: t, kits: n });
       const r = kitCalc(kit, NUTRIENTS, t, n);
       drawMacros(r.perKit);
@@ -201,20 +221,21 @@
     };
     // More or fewer kits keep the grams per kit, so the shopping amount follows.
     on(".batch [data-step]", "click", (b) => {
-      const old = clampKits(+count.value), n = clampKits(old + +b.dataset.step);
-      total.value = Math.round(((+total.value || kit.base.gPerKit * old) / old) * n);
+      const old = kitsNow(), n = clampKits(old + +b.dataset.step);
+      exact = ((+total.value > 0 ? exact : kit.base.gPerKit * old) / old) * n;
+      total.value = Math.round(exact);
       count.value = n;
       update();
     });
-    total.addEventListener("input", update);
+    total.addEventListener("input", () => { exact = +total.value; update(); });
     count.addEventListener("input", update);
-    // Leaving a field: show the number the page really calculates with.
+    // Leaving a field: show the number the page already calculates with. No
+    // redraw here, it would swallow the click that made the field lose focus.
     const tidy = () => {
-      const n = +count.value > 0 ? clampKits(+count.value) : calcState(kit).kits;
-      if (+count.value === n && +total.value > 0) return; // nothing to fix, a redraw would swallow the click
+      const n = kitsNow();
       count.value = n;
-      if (!(+total.value > 0)) total.value = kit.base.gPerKit * n;
-      update();
+      if (!(+total.value > 0)) total.value = exact = kit.base.gPerKit * n;
+      store.set("kitCalc:" + kit.id, { total: exact, kits: n });
     };
     total.addEventListener("change", tidy);
     count.addEventListener("change", tidy);
@@ -323,22 +344,21 @@
       ${data.kits.length ? `<section>${data.groups.map((g) => `<h2>${g.title}</h2><div class="checks">${g.rows.map((r) => `<label><input type="checkbox" data-key="${esc(r.key)}"${ticked(r) ? " checked" : ""}><span>${esc(r.name)}</span><b>${esc(r.amt)}</b></label>`).join("")}</div>`).join("")}
         <div class="actions"><button type="button" class="btn" id="listCopy">Liste kopieren</button><button type="button" class="btn ghost" id="listReset">Haken entfernen</button></div></section>` : ""}
       </div></div>`;
-    on("[data-add]", "click", (b) => { toggleList(b.dataset.add); renderList(); });
+    on("[data-add]", "click", (b) => { toggleList(b.dataset.add); render(true); });
     on("[data-off]", "click", (b) => {
-      const id = b.dataset.off, before = Object.assign({}, checked);
-      toggleList(id); renderList();
+      const id = b.dataset.off, gone = toggleList(id);
+      render(true);
       site.toast(`${kitById(id).title} entfernt`, () => {
         onList(id) || toggleList(id);
-        checked = Object.assign(before, checked);
+        checked = Object.assign({}, gone, checked);
         store.set("kitListChecked", checked);
         render(true);
       });
     });
     on("[data-step]", "click", (b) => {
       const kit = kitById(b.parentNode.dataset.kit), s = calcState(kit), n = clampKits(s.kits + +b.dataset.step);
-      store.set("kitCalc:" + kit.id, { total: Math.round((s.total / s.kits) * n), kits: n });
-      renderList();
-      $(`[data-kit="${kit.id}"] [data-step="${b.dataset.step}"]`).focus();
+      store.set("kitCalc:" + kit.id, { total: (s.total / s.kits) * n, kits: n });
+      render(true);
     });
     on(".checks input", "change", (c) => {
       reload();
@@ -351,7 +371,7 @@
       const fail = () => site.toast("Kopieren hat nicht geklappt.");
       navigator.clipboard ? navigator.clipboard.writeText(listText(data)).then(() => site.toast("Liste kopiert"), fail) : fail();
     });
-    $("#listReset").addEventListener("click", () => { checked = {}; store.set("kitListChecked", checked); renderList(); });
+    $("#listReset").addEventListener("click", () => { checked = {}; store.set("kitListChecked", checked); render(true); });
   }
 
   // ── Freezer ───────────────────────────────────────────
@@ -372,16 +392,24 @@
         <div class="actions"><a class="btn" href="#kits/${k.id}/kochen">Jetzt kochen</a><button type="button" class="btn ghost" data-cook="${k.id}">1 abziehen</button><button type="button" class="link" data-clear="${k.id}">Alle entfernen</button></div></div>
       </article>`).join("")}</div></div>`;
     on("[data-cook]", "click", (b) => cookKit(b.dataset.cook));
-    on("[data-clear]", "click", (b) => changeFreezer(`${kitById(b.dataset.clear).title} entfernt`, () => { delete freezer[b.dataset.clear]; }));
+    on("[data-clear]", "click", (b) => changeFreezer(b.dataset.clear, `${kitById(b.dataset.clear).title} entfernt`, () => { delete freezer[b.dataset.clear]; }));
   }
 
   // ── Router ────────────────────────────────────────────
   let lastPage = null, startY = 0;
+  // A redraw replaces the focused button. Finds its twin, so the keyboard stays in place.
+  function focusKey(el) {
+    if (!el || el === root || !root.contains(el)) return null;
+    if (el.closest(".tabs")) return ".tabs [aria-current]";
+    if (el.dataset.step && el.closest("[data-kit]")) return `[data-kit="${el.closest("[data-kit]").dataset.kit}"] [data-step="${el.dataset.step}"]`;
+    const d = ["cook", "clear", "off", "add", "filter", "list"].find((k) => el.dataset[k]);
+    return d ? `[data-${d}="${el.dataset[d]}"]` : el.id ? "#" + el.id : "h1";
+  }
   function render(keepScroll) {
     const [page, id, sub] = location.hash.slice(1).split("/");
     if (page && page !== "kits") { lastPage = null; return; } // #calc belongs to site.js
     const kit = kitById(id), view = kit || id === LIST_ROUTE || id === FREEZER_ROUTE ? id : "";
-    const y = scrollY;
+    const y = scrollY, focus = focusKey(document.activeElement);
     const cooking = !!kit && sub === "kochen";
     if (awake && !cooking) setAwake(false);
     if (view === LIST_ROUTE) renderList();
@@ -389,8 +417,18 @@
     else if (kit) renderDetail(kit, cooking);
     else renderStart();
     document.title = (kit ? kit.title + " | " : view === LIST_ROUTE ? "Einkaufsliste | " : view === FREEZER_ROUTE ? "Gefrierfach | " : "") + "Nick, Meal Prep aber frisch";
-    // Same kit, other tab: stay where you are. Back to the start page: old position.
-    if (keepScroll === true || (lastPage === view && view)) scrollTo(0, y);
+    if (focus) {
+      let el = $(focus);
+      if (!el) { el = $("h1"); el.tabIndex = -1; }
+      el.focus({ preventScroll: true });
+    }
+    // Same kit, other tab: stay where you are, but never below the start of the
+    // new content (thaw note, step 1). Back to the start page: old position.
+    if (keepScroll === true) scrollTo(0, y);
+    else if (lastPage === view && kit) {
+      const tabs = $(".tabs"), first = $(cooking ? "#kitBody" : ".batch");
+      scrollTo(0, Math.min(y, first.getBoundingClientRect().top + scrollY - tabs.offsetHeight - parseInt(getComputedStyle(tabs).top)));
+    } else if (lastPage === view && view) scrollTo(0, y);
     else scrollTo(0, view || lastPage === null ? 0 : lastPage === "" ? 0 : startY);
     lastPage = view;
   }
@@ -398,10 +436,12 @@
   window.addEventListener("hashchange", () => render());
   // Another tab changed the list or the freezer: show it here too.
   window.addEventListener("storage", (e) => {
-    if (e.key && !["kitList", "kitListChecked", "kitFreezer", "kitCooked"].includes(e.key)) return;
+    const calc = /^kitCalc:/.test(e.key) && lastPage === LIST_ROUTE; // amounts on the open list
+    if (e.key && !calc && !["kitList", "kitListChecked", "kitFreezer", "kitCooked"].includes(e.key)) return;
     reload();
     counts();
-    render(true);
+    const a = document.activeElement;
+    if (!(a.type === "number" && root.contains(a))) render(true); // never pull the field away while typing
   });
   counts();
   render();

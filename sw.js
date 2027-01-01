@@ -15,9 +15,10 @@
  * online: that pairs a new index.html with old CSS/JS/recipes (the bug this
  * replaced — the lookup ignored ?v= and kept returning the first copy cached).
  *
- * Bump CACHE_VERSION only if you ever need to hard-invalidate everything.
+ * Bump CACHE_VERSION with every change to this file: the new worker then fills
+ * its own cache and never mixes old and new copies.
  */
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 const CACHE = "recipe-vault-" + CACHE_VERSION;
 
 // Stable, query-string-free URLs that make the app usable offline after the
@@ -88,7 +89,11 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match("./index.html").then((r) => r || caches.match("./"))
+          // Offline: the shell only works at its own address (relative paths),
+          // so /alt and the standalone pages are sent to the home page.
+          /^\/(index\.html)?$/.test(url.pathname)
+            ? caches.match("./index.html").then((r) => r || caches.match("./"))
+            : Response.redirect("/", 302)
         )
     );
     return;
