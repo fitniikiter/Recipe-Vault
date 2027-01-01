@@ -79,8 +79,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./index.html", copy));
+          // Only the home page may become the offline shell, not /alt, the
+          // standalone pages or a 404.
+          if (res.ok && /^\/(index\.html)?$/.test(url.pathname)) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put("./index.html", copy));
+          }
           return res;
         })
         .catch(() =>

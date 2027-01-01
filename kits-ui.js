@@ -40,6 +40,14 @@
   let freezer = store.get("kitFreezer", {});
   let cooked = store.get("kitCooked", 0);
   let filter = "all";
+  // Another tab may have changed the saved data: read it again before every
+  // change. Without storage (private mode) the values in memory stay.
+  function reload() {
+    shopList = store.get("kitList", shopList).filter(kitById);
+    checked = store.get("kitListChecked", checked);
+    freezer = store.get("kitFreezer", freezer);
+    cooked = store.get("kitCooked", cooked);
+  }
   const doneSteps = {}; // ticked steps, until the page is reloaded
 
   const onList = (id) => shopList.includes(id);
@@ -48,12 +56,19 @@
   const counts = () => site.counts(shopList.length, inFreezer().reduce((a, k) => a + stock(k.id), 0));
 
   function toggleList(id) {
-    shopList = onList(id) ? shopList.filter((x) => x !== id) : shopList.concat(id);
+    const want = !onList(id); // what the button on screen promised
+    reload();
+    if (onList(id) !== want) shopList = want ? shopList.concat(id) : shopList.filter((x) => x !== id);
     store.set("kitList", shopList);
+    // Forget ticks of ingredients that left the list, the next shopping trip starts fresh.
+    const keys = new Set(buildList().groups.flatMap((g) => g.rows.map((r) => r.key)));
+    Object.keys(checked).forEach((k) => keys.has(k) || delete checked[k]);
+    store.set("kitListChecked", checked);
     counts();
   }
   // Runs a freezer change, saves it, redraws and offers to undo it.
   function changeFreezer(text, change) {
+    reload();
     const before = JSON.stringify([freezer, cooked]);
     const save = () => { store.set("kitFreezer", freezer); store.set("kitCooked", cooked); counts(); render(true); };
     change();
@@ -77,8 +92,9 @@
     cooked++;
   });
   function bestBefore(kit, d) {
-    const t = new Date(d + "T12:00:00");
+    const t = new Date(d + "T23:59:59"), day = t.getDate(); // good until the end of that day
     t.setMonth(t.getMonth() + kit.freezerMonths);
+    if (t.getDate() !== day) t.setDate(0); // 30 Nov + 3 months = end of Feb, not 2 March
     return t;
   }
   const fmtDate = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
@@ -171,8 +187,11 @@
 
     const total = $("#kitTotal"), count = $("#kitCount");
     const update = () => {
-      const t = Math.max(1, +total.value || 0), n = clampKits(+count.value);
-      store.set("kitCalc:" + kit.id, { total: t, kits: n });
+      // An empty field is someone typing: calculate with the usual amount, save nothing.
+      const filled = +total.value > 0 && +count.value > 0;
+      const n = +count.value > 0 ? clampKits(+count.value) : calcState(kit).kits;
+      const t = +total.value > 0 ? +total.value : kit.base.gPerKit * n;
+      if (filled) store.set("kitCalc:" + kit.id, { total: t, kits: n });
       const r = kitCalc(kit, NUTRIENTS, t, n);
       drawMacros(r.perKit);
       $("#kitHint").innerHTML = `<p>Das sind <b>${fmtG(r.baseGPerKit)}</b> pro Kit.${r.suggestedKits && clampKits(r.suggestedKits) !== n ? ` Für ca. ${PROTEIN_TARGET} g Protein pro Kit reicht es für <button type="button" class="link" id="kitUse">${kitsN(clampKits(r.suggestedKits))}</button>.` : ""}</p>`;
@@ -189,6 +208,16 @@
     });
     total.addEventListener("input", update);
     count.addEventListener("input", update);
+    // Leaving a field: show the number the page really calculates with.
+    const tidy = () => {
+      const n = +count.value > 0 ? clampKits(+count.value) : calcState(kit).kits;
+      if (+count.value === n && +total.value > 0) return; // nothing to fix, a redraw would swallow the click
+      count.value = n;
+      if (!(+total.value > 0)) total.value = kit.base.gPerKit * n;
+      update();
+    };
+    total.addEventListener("change", tidy);
+    count.addEventListener("change", tidy);
     update();
   }
 
@@ -251,13 +280,17 @@
 
   // ── Shopping list ─────────────────────────────────────
   // Sums all kits on the list by nutrition key, grouped by store section.
+  // These keys stand for several products in the store, so they also split by name.
+  const SPLIT_KEYS = ["oil", "lemon-juice"];
   // Cooking-day items without grams are listed as text.
   function buildList() {
     const rows = {}, extras = {};
     const kits = shopList.map((id) => ({ kit: kitById(id), r: calc(kitById(id)) }));
     kits.forEach(({ kit, r }) => {
       kitItems(kit, r.baseGPerKit).forEach((it) => {
-        const row = rows[it.nutKey] || (rows[it.nutKey] = { key: it.nutKey, name: it.name, g: 0, cat: (NUTRIENTS[it.nutKey] || {}).cat || "staples" });
+        const split = SPLIT_KEYS.includes(it.nutKey), name = split ? it.name.replace(/ zum Anbraten$/, "") : it.name;
+        const key = split ? it.nutKey + ":" + name : it.nutKey;
+        const row = rows[key] || (rows[key] = { key, name, g: 0, cat: (NUTRIENTS[it.nutKey] || {}).cat || "staples" });
         row.g += it.g * r.kits;
       });
       kit.cookDay.filter((it) => !it.nutKey && !it.noShop).forEach((it) => {
@@ -265,17 +298,20 @@
         x.n += r.kits;
       });
     });
-    const groups = CAT_ORDER.map((cat) => ({ title: CAT_LABEL[cat], rows: Object.values(rows).filter((r) => r.cat === cat).map((r) => ({ key: r.key, name: r.name, amt: fmtG(r.g) })) }));
-    groups.push({ title: "Für die Kochtage", rows: Object.values(extras).map((x) => ({ key: x.key, name: x.name, amt: `${x.per} · für ${kitsN(x.n)}` })) });
+    const groups = CAT_ORDER.map((cat) => ({ title: CAT_LABEL[cat], rows: Object.values(rows).filter((r) => r.cat === cat).map((r) => ({ key: r.key, name: r.name, amt: fmtG(r.g), n: Math.round(r.g) })) }));
+    groups.push({ title: "Für die Kochtage", rows: Object.values(extras).map((x) => ({ key: x.key, name: x.name, amt: `${x.per} · für ${kitsN(x.n)}`, n: x.n })) });
     return { kits, groups: groups.filter((g) => g.rows.length) };
   }
   const listText = (data) => [`Einkaufsliste (${data.kits.map((k) => `${k.r.kits}× ${k.kit.title}`).join(", ")})`]
     .concat(...data.groups.map((g) => ["", g.title + ":", ...g.rows.map((r) => `- ${r.name}: ${r.amt}`)])).join("\n");
 
+  // A tick remembers the amount. Need more than that, and the item is open again.
+  const ticked = (r) => checked[r.key] >= r.n;
+
   function renderList() {
     const data = buildList();
     const all = data.groups.flatMap((g) => g.rows);
-    const left = () => { const n = all.filter((r) => !checked[r.key]).length; return n ? `Noch ${n} von ${all.length} Zutaten` : "Alles im Wagen"; };
+    const left = () => { const n = all.filter((r) => !ticked(r)).length; return n ? `Noch ${n} von ${all.length} Zutaten` : "Alles im Wagen"; };
     const rest = KITS.filter((k) => !onList(k.id));
     root.innerHTML = `<div class="wrap page">
       <h1>Einkaufsliste</h1>
@@ -284,14 +320,19 @@
         ${data.kits.length ? `<h2>Deine Kits</h2><div class="rows">${data.kits.map(({ kit, r }) => `<div><a href="#kits/${kit.id}">${esc(kit.title)}</a>${stepper(kit.id, r.kits, kit.title)}<button type="button" class="x" data-off="${kit.id}" aria-label="${esc(kit.title)} von der Liste nehmen">×</button></div>`).join("")}</div>` : ""}
         ${rest.length ? `<h2>${data.kits.length ? "Noch ein Kit dazu?" : "Was willst du packen?"}</h2><div class="add">${rest.map((k) => `<button type="button" data-add="${k.id}"><span class="pic ${kitTone(k)}">${kitBag(k)}</span><b>${esc(k.title)}</b><span>${kitsN(calcState(k).kits)} dazu</span></button>`).join("")}</div>` : ""}
       </section>
-      ${data.kits.length ? `<section>${data.groups.map((g) => `<h2>${g.title}</h2><div class="checks">${g.rows.map((r) => `<label><input type="checkbox" data-key="${esc(r.key)}"${checked[r.key] ? " checked" : ""}><span>${esc(r.name)}</span><b>${esc(r.amt)}</b></label>`).join("")}</div>`).join("")}
+      ${data.kits.length ? `<section>${data.groups.map((g) => `<h2>${g.title}</h2><div class="checks">${g.rows.map((r) => `<label><input type="checkbox" data-key="${esc(r.key)}"${ticked(r) ? " checked" : ""}><span>${esc(r.name)}</span><b>${esc(r.amt)}</b></label>`).join("")}</div>`).join("")}
         <div class="actions"><button type="button" class="btn" id="listCopy">Liste kopieren</button><button type="button" class="btn ghost" id="listReset">Haken entfernen</button></div></section>` : ""}
       </div></div>`;
     on("[data-add]", "click", (b) => { toggleList(b.dataset.add); renderList(); });
     on("[data-off]", "click", (b) => {
-      const id = b.dataset.off;
+      const id = b.dataset.off, before = Object.assign({}, checked);
       toggleList(id); renderList();
-      site.toast(`${kitById(id).title} entfernt`, () => { onList(id) || toggleList(id); render(true); });
+      site.toast(`${kitById(id).title} entfernt`, () => {
+        onList(id) || toggleList(id);
+        checked = Object.assign(before, checked);
+        store.set("kitListChecked", checked);
+        render(true);
+      });
     });
     on("[data-step]", "click", (b) => {
       const kit = kitById(b.parentNode.dataset.kit), s = calcState(kit), n = clampKits(s.kits + +b.dataset.step);
@@ -300,7 +341,8 @@
       $(`[data-kit="${kit.id}"] [data-step="${b.dataset.step}"]`).focus();
     });
     on(".checks input", "change", (c) => {
-      c.checked ? (checked[c.dataset.key] = 1) : delete checked[c.dataset.key];
+      reload();
+      c.checked ? (checked[c.dataset.key] = all.find((r) => r.key === c.dataset.key).n) : delete checked[c.dataset.key];
       store.set("kitListChecked", checked);
       $("#listLeft").textContent = left();
     });
@@ -354,6 +396,13 @@
   }
   window.addEventListener("scroll", () => { if (lastPage === "" && !/^#(calc|kits\/)/.test(location.hash)) startY = scrollY; }, { passive: true });
   window.addEventListener("hashchange", () => render());
+  // Another tab changed the list or the freezer: show it here too.
+  window.addEventListener("storage", (e) => {
+    if (e.key && !["kitList", "kitListChecked", "kitFreezer", "kitCooked"].includes(e.key)) return;
+    reload();
+    counts();
+    render(true);
+  });
   counts();
   render();
 })();

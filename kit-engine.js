@@ -49,7 +49,8 @@
     // Protein the rest of the kit brings, independent of the base amount.
     const restP = kitMacros(kit, db, 0).p;
     const baseP = totalBaseG * (db[kit.base.nutKey].p || 0) / 100;
-    const suggestedKits = restP >= PROTEIN_TARGET ? null : Math.max(1, Math.floor(baseP / (PROTEIN_TARGET - restP)));
+    // null = no suggestion: the rest covers the target, or the base is too small for one kit.
+    const suggestedKits = restP >= PROTEIN_TARGET ? null : Math.floor(baseP / (PROTEIN_TARGET - restP)) || null;
     const shopping = kitItems(kit, baseGPerKit).map((it) => ({ name: it.name, g: it.g * kits, isBase: !!it.isBase }));
     return { kits, baseGPerKit, perKit, suggestedKits, shopping };
   }

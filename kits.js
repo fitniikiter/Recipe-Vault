@@ -423,7 +423,7 @@ const KITS = [
     ],
     "packSteps": [
       "Basics zuerst: Knoblauch im Zerkleinerer hacken, flach in einen Beutel, mit einem Stäbchen Rillen drücken. Zwiebeln würfeln, genauso. Beide flach einfrieren, später bricht man einen Riegel ab.",
-      "Marinade einmal im Messbecher anrühren: Sojasauce, Stärke, Ingwer und pro Kit 30 ml Wasser. Vor jedem Beutel umrühren, sonst landet die Stärke im ersten.",
+      "Marinade einmal im Messbecher anrühren: Sojasauce, Stärke, Ingwer. Kein Wasser, das kommt erst am Kochtag dazu. Vor jedem Beutel umrühren, sonst landet die Stärke im ersten.",
       "Hähnchen in ca. 1 cm Streifen schneiden. Tipp: 20 Min anfrieren, dann schneidet es sich doppelt so schnell.",
       "Beutel nebeneinander aufstellen, in jeden Marinade und Hähnchen. Kein Sesamöl in den Beutel, es verbrennt beim Anbraten.",
       "Kneten, flach drücken, Luft raus, beschriften: Abend vorher in den Kühlschrank."
@@ -435,7 +435,7 @@ const KITS = [
       "Streifen aus dem Beutel rutschen lassen, die Marinade bleibt drin. Eine Lage, 3 Min nicht anfassen, wenden, 2 Min.",
       "Fleisch raus auf einen sauberen Teller, mittlere Hitze. Gefrorenen Brokkoli und Zwiebel-Riegel rein, 3 EL Wasser, Deckel drauf, 4 bis 5 Min.",
       "Deckel ab, Restwasser verdampfen lassen, Knoblauch-Riegel 30 Sek.",
-      "Marinade rein, mindestens 1 Min sprudelnd kochen und den Bratsatz damit lösen.",
+      "2 EL Wasser in den leeren Beutel, schütteln und alles in die Pfanne. Mindestens 1 Min sprudelnd kochen und den Bratsatz damit lösen.",
       "Fleisch mit dem Saft vom Teller zurück, ca. 1 Min schwenken, bis die Soße glänzt. Innen 75 °C.",
       "Mit Sesamöl, Sesam, Frühlingszwiebeln und Limette fertig machen."
     ],

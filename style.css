@@ -187,6 +187,7 @@ th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertic
 td + td, th + th { text-align: right; }
 td:last-child, th:last-child { padding-right: 0; }
 td:last-child { font-weight: 700; white-space: nowrap; }
+@media (max-width: 420px) { td { hyphens: auto; } td:nth-child(2):not(:last-child) { overflow-wrap: anywhere; min-width: 84px; } }
 td:nth-child(2):not(:last-child) { color: var(--muted); }
 .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
 .steps li { counter-increment: s; border-bottom: 1px solid var(--line); }
