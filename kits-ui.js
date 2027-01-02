@@ -5,7 +5,7 @@
 //  Routes: #kits (start) · #kits/<id> · #kits/<id>/kochen ·
 //  #kits/einkaufsliste · #kits/gefrierfach
 //  localStorage (do not rename, visitors have data in it):
-//  "kitCalc:<id>" { total, kits } · "kitList" [ids] · "kitListChecked" ·
+//  "kitCalc:<id>" { total, kits, base } · "kitList" [ids] · "kitListChecked" ·
 //  "kitFreezer" { <id>: [{ d: "YYYY-MM-DD", n }] }, oldest first · "kitCooked"
 // ============================================================
 (function () {
@@ -117,10 +117,14 @@
   }
   const fmtDate = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
+  // `base` is the recipe's amount when this was saved. If the recipe changed
+  // since, keep the number of kits and take the new amount per kit.
   function calcState(kit) {
-    const s = store.get("kitCalc:" + kit.id, null);
-    return s && s.total > 0 && s.kits >= 1 ? s : { total: kit.base.gPerKit * kit.defaultKits, kits: kit.defaultKits };
+    const s = store.get("kitCalc:" + kit.id, null), g = kit.base.gPerKit;
+    if (!(s && s.total > 0 && s.kits >= 1)) return { total: g * kit.defaultKits, kits: kit.defaultKits };
+    return s.base === g ? s : { total: g * s.kits, kits: s.kits };
   }
+  const saveCalc = (kit, total, kits) => store.set("kitCalc:" + kit.id, { total, kits, base: kit.base.gPerKit });
   const calc = (kit) => { const s = calcState(kit); return kitCalc(kit, NUTRIENTS, s.total, s.kits); };
   const clampKits = (n) => Math.min(30, Math.max(1, Math.round(n) || 1));
 
@@ -211,7 +215,7 @@
       // An empty field is someone typing: calculate with the usual amount, save nothing.
       const filled = +total.value > 0 && +count.value > 0;
       const n = kitsNow(), t = +total.value > 0 ? exact : kit.base.gPerKit * n;
-      if (filled) store.set("kitCalc:" + kit.id, { total: t, kits: n });
+      if (filled) saveCalc(kit, t, n);
       const r = kitCalc(kit, NUTRIENTS, t, n);
       drawMacros(r.perKit);
       $("#kitHint").innerHTML = `<p>Das sind <b>${fmtG(r.baseGPerKit)}</b> pro Kit.${r.suggestedKits && clampKits(r.suggestedKits) !== n ? ` Für ca. ${PROTEIN_TARGET} g Protein pro Kit reicht es für <button type="button" class="link" id="kitUse">${kitsN(clampKits(r.suggestedKits))}</button>.` : ""}</p>`;
@@ -235,7 +239,7 @@
       const n = kitsNow();
       count.value = n;
       if (!(+total.value > 0)) total.value = exact = kit.base.gPerKit * n;
-      store.set("kitCalc:" + kit.id, { total: exact, kits: n });
+      saveCalc(kit, exact, n);
     };
     total.addEventListener("change", tidy);
     count.addEventListener("change", tidy);
@@ -357,7 +361,7 @@
     });
     on("[data-step]", "click", (b) => {
       const kit = kitById(b.parentNode.dataset.kit), s = calcState(kit), n = clampKits(s.kits + +b.dataset.step);
-      store.set("kitCalc:" + kit.id, { total: (s.total / s.kits) * n, kits: n });
+      saveCalc(kit, (s.total / s.kits) * n, n);
       render(true);
     });
     on(".checks input", "change", (c) => {

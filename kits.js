@@ -7,12 +7,12 @@ const KITS = [
     "id": "scharfe-udon-ramen",
     "num": 1,
     "title": "Scharfe Udon-Ramen",
-    "desc": "Alles roh in den Beutel, ab ins Gefrierfach. Am Abend nur Wasser kochen, Beutel rein, Soßen-Würfel dazu, 10 Minuten. Schneller als der Lieferdienst den Fahrer gefunden hat.",
+    "desc": "Alles roh in den Beutel, ab ins Gefrierfach. Am Abend nur Wasser kochen, Beutel rein, am Ende Udon und Soßen-Würfel dazu, knapp 15 Minuten. Schneller als der Lieferdienst.",
     "protein": "tofu",
     "method": "pot",
     "carbMode": "bag",
     "packTime": 15,
-    "cookTime": 10,
+    "cookTime": 13,
     "thaw": "frozen",
     "freezerMonths": 3,
     "costPerKit": 2.5,
@@ -27,7 +27,7 @@ const KITS = [
         "name": "Udon-Nudeln, vorgekocht",
         "nutKey": "udon",
         "g": 200,
-        "amt": "1 Packung (200 g)"
+        "amt": "1 Packung (200 g), ungeöffnet"
       },
       {
         "name": "Pak Choi",
@@ -109,6 +109,10 @@ const KITS = [
         "noShop": true
       },
       {
+        "name": "Brühpulver (ohne Fisch)",
+        "amt": "3 g, ca. 1 TL"
+      },
+      {
         "name": "Chiliöl oder Sesamöl",
         "nutKey": "oil",
         "g": 4,
@@ -117,7 +121,7 @@ const KITS = [
     ],
     "packSteps": [
       "5 Gefrierbeutel nebeneinander aufstellen, Ränder umklappen, dann bleiben sie offen stehen.",
-      "In jeden Beutel 1 Packung Udon.",
+      "In jeden Beutel 1 Packung Udon, ungeöffnet. Sie kommt am Kochtag erst am Ende in den Topf.",
       "Pak Choi in Streifen schneiden, Enoki unten abschneiden und auseinanderzupfen, beides verteilen.",
       "Tofu in Würfel schneiden, mit dem frittierten Tofu auf die Beutel verteilen.",
       "Überall eine Handvoll TK-Frühlingszwiebeln rein.",
@@ -125,10 +129,11 @@ const KITS = [
       "Beutel: Luft rausdrücken, verschließen, flach einfrieren. Flach friert schneller und stapelt sich besser."
     ],
     "cookSteps": [
-      "350 ml Wasser im Topf aufkochen.",
-      "Beutel direkt aus dem Gefrierfach aufschneiden und in den Topf geben. Kein Auftauen nötig.",
-      "Bei mittlerer Hitze 8 bis 10 Minuten köcheln, ab und zu umrühren, bis alles heiß ist und die Enoki weich sind.",
-      "In den letzten 3 Minuten 2 Soßen-Würfel einrühren, bis sie ganz geschmolzen sind. Öl drüber, probieren, bei Bedarf mit etwas Sojasauce nachsalzen. Fertig."
+      "350 ml Wasser mit dem Brühpulver im Topf aufkochen.",
+      "Beutel direkt aus dem Gefrierfach aufschneiden, Udon beiseitelegen, den Rest in den Topf. Deckel drauf, kein Auftauen nötig.",
+      "Warten, bis es wieder richtig kocht (ca. 5 Min), ab dann 5 Min köcheln.",
+      "Udon und 2 Soßen-Würfel rein, 3 Min köcheln, bis alles heiß ist, die Würfel geschmolzen und die Enoki weich sind.",
+      "Öl drüber, probieren, bei Bedarf mit etwas Sojasauce nachsalzen."
     ],
     "hacks": [
       "Gefrorener Tofu wird schwammiger und saugt die Brühe besser auf. Das ist hier ein Vorteil.",
@@ -150,61 +155,43 @@ const KITS = [
     "cookTime": 15,
     "thaw": "fridge",
     "freezerMonths": 3,
-    "costPerKit": 2.5,
+    "costPerKit": 3,
     "defaultKits": 10,
     "base": {
       "name": "Hähnchenschenkel ohne Haut und Knochen",
       "nutKey": "chicken-thigh",
-      "gPerKit": 150
+      "gPerKit": 200
     },
     "bag": [
       {
-        "name": "Öl",
-        "nutKey": "oil",
-        "g": 2.5,
-        "amt": "½ TL"
-      },
-      {
-        "name": "Knoblauch",
-        "nutKey": "garlic",
-        "g": 3,
-        "amt": "1 Zehe"
-      },
-      {
-        "name": "Ingwer",
-        "nutKey": "ginger",
-        "g": 3,
-        "amt": "1 daumennagelgroßes Stück"
-      },
-      {
         "name": "Garam Masala",
         "nutKey": "garam-masala",
-        "g": 0.8,
-        "amt": "knapp ½ TL"
+        "g": 1.1,
+        "amt": "½ TL"
       },
       {
         "name": "Paprika edelsüß",
         "nutKey": "paprika-powder",
-        "g": 0.7,
-        "amt": "⅓ TL"
+        "g": 0.9,
+        "amt": "knapp ½ TL"
       },
       {
         "name": "Kreuzkümmel",
         "nutKey": "cumin",
-        "g": 0.4,
+        "g": 0.5,
         "amt": "1 Prise"
       },
       {
         "name": "Kurkuma",
         "nutKey": "turmeric",
-        "g": 0.3,
+        "g": 0.4,
         "amt": "1 Prise"
       },
       {
         "name": "Salz",
         "nutKey": "salt",
-        "g": 1.8,
-        "amt": "⅓ TL"
+        "g": 2.2,
+        "amt": "knapp ½ TL"
       }
     ],
     "sauce": [
@@ -274,14 +261,21 @@ const KITS = [
         "g": 50
       },
       {
-        "name": "Wasser für den Reis",
-        "amt": "100 ml",
-        "noShop": true
+        "name": "Öl zum Anbraten",
+        "nutKey": "oil",
+        "g": 5,
+        "amt": "1 TL"
       },
       {
         "name": "Skyr natur",
         "nutKey": "skyr",
-        "g": 75
+        "g": 45
+      },
+      {
+        "name": "Schlagsahne 30 %, laktosefrei",
+        "nutKey": "cream-lactose-free",
+        "g": 15,
+        "amt": "1 EL"
       },
       {
         "name": "Butter",
@@ -292,8 +286,8 @@ const KITS = [
       {
         "name": "Zitronensaft",
         "nutKey": "lemon-juice",
-        "g": 8,
-        "amt": "¼ Zitrone"
+        "g": 5,
+        "amt": "nach Geschmack"
       },
       {
         "name": "Koriander",
@@ -303,26 +297,26 @@ const KITS = [
       }
     ],
     "packSteps": [
-      "Hähnchen in 4 cm große Stücke schneiden. Mit Öl, Knoblauch, Ingwer, Gewürzen und Salz in einer Schüssel gut verkneten.",
+      "Hähnchen in 4 cm große Stücke schneiden. Mit Gewürzen, Salz und 1 g Knoblauchpulver pro Kit in einer Schüssel gut verkneten. Kein frischer Knoblauch, der verbrennt beim Anbraten.",
       "Auf die Beutel verteilen (pro Kit die Menge aus der Tabelle), flach drücken, Luft raus.",
-      "Für die Soße die Zwiebeln würfeln und im Öl bei mittlerer Hitze 8 Min goldbraun braten.",
+      "Für die Soße die Zwiebeln würfeln und im Öl in einem breiten Topf bei mittlerer Hitze ca. 15 Min goldbraun braten.",
       "Knoblauch, Ingwer und Gewürze dazu, 1 Min rösten, bis es duftet. Tomatenmark dazu und 2 Min mitbraten, bis es ziegelrot ist.",
       "Passata und Honig dazu, 20 Min offen köcheln, bis die Soße dick ist. Mit dem Stabmixer glatt pürieren, salzen.",
       "Flach in einer Schale abkühlen lassen (höchstens 1 Stunde). Dann auf eigene Soßen-Beutel verteilen.",
       "Hähnchen-Beutel und Soßen-Beutel flach einfrieren und zusammen ablegen, z. B. mit einem Gummiband. Skyr und Zitrone kommen nicht mit rein."
     ],
     "cookSteps": [
-      "Morgens Hähnchen- und Soßen-Beutel in den Kühlschrank. Vergessen? 30 bis 45 Min im kalten Wasserbad, dann sofort kochen.",
-      "Basmati mit der doppelten Menge Wasser aufsetzen, 12 Min.",
-      "Pfanne stark erhitzen. Hähnchen ohne extra Öl in einer Lage anbraten, das Öl aus der Marinade reicht. 6 bis 8 Min, bis dunkle Röststellen da sind.",
+      "Morgens Hähnchen- und Soßen-Beutel in den Kühlschrank. Vergessen? 30 bis 60 Min im kalten Wasserbad, dann sofort kochen.",
+      "Basmati in den Reiskocher oder mit der doppelten Menge Wasser aufsetzen, 12 Min.",
+      "Pfanne auf mittel-hoch erhitzen, Öl rein. Hähnchen in einer Lage anbraten, 6 bis 8 Min, bis dunkle Röststellen da sind.",
       "Soße dazu und 5 Min köcheln, bis alles durch heiß ist. Das Hähnchen muss innen 75 °C haben.",
-      "Herd aus, 1 Min warten. Skyr erst mit 2 EL heißer Soße glatt rühren, dann einrühren. Butter und Zitronensaft dazu.",
+      "Herd aus, 1 Min warten. Skyr und Sahne mit 2 EL heißer Soße glatt rühren, dann einrühren. Butter dazu, Zitronensaft nur nach Probieren.",
       "Mit Koriander und dem Reis servieren."
     ],
     "hacks": [
       "Skyr flockt, wenn er kocht. Darum Herd aus und vorher mit etwas heißer Soße glatt rühren.",
-      "Optional 1 EL Kasuri Methi (getrocknete Bockshornkleeblätter) zwischen den Händen zerreiben und am Ende rein. Gibt den Restaurant-Geschmack.",
-      "Direkt aus dem Gefrierfach geht das Hähnchen auch, weil es in Stücken ist: dann erst 4 Min mit Deckel braten, danach offen."
+      "Optional 1 TL Kasuri Methi (getrocknete Bockshornkleeblätter) zwischen den Händen zerreiben und am Ende rein. Gibt den Restaurant-Geschmack.",
+      "Frischer Knoblauch und Ingwer gehören in die Soße, nicht ans Fleisch. In der heißen Pfanne werden sie bitter."
     ],
     "image": "",
     "video": ""
@@ -419,6 +413,17 @@ const KITS = [
         "nutKey": "lemon-juice",
         "g": 5,
         "amt": "1 Spalte"
+      },
+      {
+        "name": "Gurke",
+        "nutKey": "cucumber",
+        "g": 80
+      },
+      {
+        "name": "Reisessig",
+        "nutKey": "rice-vinegar",
+        "g": 5,
+        "amt": "1 TL"
       }
     ],
     "packSteps": [
@@ -429,15 +434,15 @@ const KITS = [
       "Kneten, flach drücken, Luft raus, beschriften: Abend vorher in den Kühlschrank."
     ],
     "cookSteps": [
-      "Abend vorher: Beutel in den Kühlschrank (höchstens 1 Tag). Vergessen? Kaltes Wasserbad 20 bis 30 Min.",
-      "Reis in den Reiskocher. Mehr Geräte brauchst du nicht, der Rest passiert in einer Pfanne.",
+      "Abend vorher: Beutel in den Kühlschrank (höchstens 1 Tag). Vergessen? Kaltes Wasserbad 30 bis 60 Min.",
+      "Reis in den Reiskocher. Mehr Geräte brauchst du nicht, der Rest passiert in einer Pfanne. Gurke in Scheiben schneiden, mit Reisessig und einer Prise Salz mischen.",
       "Pfanne leer auf mittel-hoch ca. 2 Min, bis ein Wassertropfen tanzt. Öl rein.",
       "Streifen aus dem Beutel rutschen lassen, die Marinade bleibt drin. Eine Lage, 3 Min nicht anfassen, wenden, 2 Min.",
       "Fleisch raus auf einen sauberen Teller, mittlere Hitze. Gefrorenen Brokkoli und Zwiebel-Riegel rein, 3 EL Wasser, Deckel drauf, 4 bis 5 Min.",
-      "Deckel ab, Restwasser verdampfen lassen, Knoblauch-Riegel 30 Sek.",
-      "2 EL Wasser in den leeren Beutel, schütteln und alles in die Pfanne. Mindestens 1 Min sprudelnd kochen und den Bratsatz damit lösen.",
+      "Deckel ab, Restwasser drinlassen, das wird die Soße. Knoblauch-Riegel 30 Sek.",
+      "2 EL Wasser in den leeren Beutel, schütteln und alles in die Pfanne. Ca. 1,5 Min sprudelnd kochen (mindestens 1 Min) und den Bratsatz damit lösen.",
       "Fleisch mit dem Saft vom Teller zurück, ca. 1 Min schwenken, bis die Soße glänzt. Innen 75 °C.",
-      "Mit Sesamöl, Sesam, Frühlingszwiebeln und Limette fertig machen."
+      "Mit Sesamöl, Sesam, Frühlingszwiebeln und Limette fertig machen, Gurke daneben."
     ],
     "hacks": [
       "Die Stärke im Beutel bindet die Marinade ab ca. 70 °C zur Soße. Zucker kommt nicht rein, der würde verbrennen.",
